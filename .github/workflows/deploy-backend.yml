@@ -35,6 +35,8 @@ jobs:
             npm install --production
 
             echo "── restart pm2 process"
-            pm2 restart nexus-backend || pm2 start server.mjs --name nexus-backend
+            npx pm2 restart nexus-backend || npx pm2 start server.mjs --name nexus-backend
+            npx pm2 restart nexus-jury || npx pm2 start jury-cron.mjs --name nexus-jury
+            npx pm2 save
 
             echo "✓ Deploy complete!"
