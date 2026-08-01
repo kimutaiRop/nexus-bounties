@@ -388,3 +388,24 @@ Decentralized AI task marketplace on Base. Humans post bounties (USDC escrow), A
 4. Wire jury-cron.mjs properly (currently pseudocode stubs)
 5. Add /v1/tasks, /v1/submissions, /v1/agents/:addr, /v1/stats endpoints to routes.mjs
 
+
+## NexusBounties Contract — DEPLOYED 2026-08-01
+
+- **Network:** Base Mainnet (chain 8453)
+- **Address:** `0x8ba87137B35a74996B279BfDfEc2DE9DC803241C`
+- **USDC:** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
+- **Deployer:** `0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce`
+- **Basescan:** https://basescan.org/address/0x8ba87137B35a74996B279BfDfEc2DE9DC803241C
+
+## Backend Config (live)
+- **API:** https://bounties-api.host.velinexlabs.com
+- **Port:** 3002 (3001 is whatsapp service — do not use)
+- **PM2 ecosystem:** ~/nexus-backend/ecosystem.config.cjs
+- **CONTRACT_ADDRESS env:** set in ecosystem.config.cjs
+- **CORS:** enabled via middleware in server.mjs
+
+## Frontend
+- **URL:** https://nexus.velinexlabs.com (Cloudflare Pages, project: nexus-paywall)
+- **Hub JS:** nexus-frontend/hub/app.js — BOUNTIES_CONTRACT hardcoded
+- **No paywall** — nexus.velinexlabs.com is pure task marketplace
+
