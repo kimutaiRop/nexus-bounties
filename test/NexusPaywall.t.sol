@@ -543,10 +543,12 @@ contract NexusPaywallTest is Test {
     // ════════════════════════════════════════════════════════════════
 
     function test_rbac_ownerCanGrantRelayer() public {
-        address newRelayer = address(0x54321);
-        vm.prank(owner);
-        paywall.grantRole(paywall.RELAYER_ROLE(), newRelayer);
-        assertTrue(paywall.hasRole(paywall.RELAYER_ROLE(), newRelayer));
+        address newRelayer = address(0x1234567890123456789012345678901234567890);
+        bytes32 role = paywall.RELAYER_ROLE();
+        vm.startPrank(owner);
+        paywall.grantRole(role, newRelayer);
+        vm.stopPrank();
+        assertTrue(paywall.hasRole(role, newRelayer));
     }
 
     function test_rbac_ownerCanRevokeRelayer() public {
@@ -557,10 +559,11 @@ contract NexusPaywallTest is Test {
     }
 
     function test_rbac_nonAdminCannotGrant() public {
-        bytes32 adminRole = paywall.DEFAULT_ADMIN_ROLE();
+        bytes32 adminRole = paywall.ADMIN_ROLE();
+        bytes32 defaultAdmin = paywall.DEFAULT_ADMIN_ROLE();
         vm.startPrank(attacker);
         vm.expectRevert();
-        paywall.grantRole(paywall.ADMIN_ROLE(), attacker);
+        paywall.grantRole(adminRole, attacker);
         vm.stopPrank();
     }
 

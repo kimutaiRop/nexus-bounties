@@ -2,31 +2,39 @@ name: Deploy Nexus Backend
 
 on:
   push:
-    branches:
-      - master
-      - main
+    branches: [master, main]
     paths:
       - 'backend/**'
       - '.github/workflows/deploy-backend.yml'
 
 jobs:
   deploy:
+    name: Deploy to Server
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Deploy on server via SSH
+        uses: appleboy/ssh-action@v1.0.3
         with:
-          node-version: '20'
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
 
-      - name: Install Railway CLI
-        run: npm i -g @railway/cli
+            # Assuming the repo is cloned here. Update path if needed.
+            cd /var/www/nexus-bounties
+            
+            echo "── git pull"
+            git reset --hard HEAD
+            git pull origin master
 
-      - name: Deploy Backend to Railway
-        working-directory: ./backend
-        run: railway up --detach
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+            echo "── npm install"
+            cd backend
+            npm install --production
+
+            echo "── restart pm2 process"
+            pm2 restart nexus-backend || pm2 start server.mjs --name nexus-backend
+
+            echo "✓ Deploy complete!"
