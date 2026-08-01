@@ -5,6 +5,10 @@ import { Server as SocketIOServer } from 'socket.io';
 import http from 'http';
 import express from 'express';
 import routes from './routes.mjs';
+import { initDB } from './db.mjs';
+
+// --- Bootstrap DB then start server ---
+await initDB();
 
 // --- Express + Socket.io Server ---
 const app = express();

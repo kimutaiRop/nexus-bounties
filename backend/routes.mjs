@@ -12,16 +12,13 @@
  */
 
 import express from 'express';
-import fs from 'fs';
-import path from 'path';
 import { fileURLToPath } from 'url';
 import { createPublicClient, http, fallback, parseAbiItem, verifyMessage } from 'viem';
 import { base } from 'viem/chains';
 import { provisionAPIKey, validateAPIKey } from './provisioning.mjs';
+import { pool } from './db.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_FILE   = path.join(__dirname, 'api_keys.json');
-const router    = express.Router();
+const router = express.Router();
 
 // Contract address — filled after deployment
 const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000';
@@ -106,27 +103,21 @@ router.get('/v1/health', (req, res) => {
 });
 
 // ── Key Management ────────────────────────────────────────────────────────────
-router.get('/v1/keys/:wallet', (req, res) => {
+router.get('/v1/keys/:wallet', async (req, res) => {
     const wallet = req.params.wallet.toLowerCase();
-    if (!fs.existsSync(DB_FILE)) return res.json({ keys: [] });
-    const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    const keys = Object.entries(db)
-        .filter(([, v]) => v.wallet === wallet)
-        .map(([key, v]) => ({
-            key:       key.substring(0, 8) + '...',
-            credits:   v.credits,
-            status:    v.status,
-            createdAt: v.createdAt,
-        }));
-    res.json({ wallet, keys });
+    const { rows } = await pool.query(
+        `SELECT key, credits, status, created_at FROM api_keys WHERE wallet = $1 ORDER BY created_at DESC`,
+        [wallet]
+    );
+    res.json({ wallet, keys: rows });
 });
 
-router.post('/v1/keys/:key/revoke', validateAPIKey, (req, res) => {
-    const db  = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    const key = req.params.key;
-    if (!db[key]) return res.status(404).json({ error: 'Key not found' });
-    db[key].status = 'revoked';
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+router.post('/v1/keys/:key/revoke', validateAPIKey, async (req, res) => {
+    const { rowCount } = await pool.query(
+        `UPDATE api_keys SET status = 'revoked' WHERE key = $1`,
+        [req.params.key]
+    );
+    if (!rowCount) return res.status(404).json({ error: 'Key not found' });
     res.json({ message: 'Key revoked successfully' });
 });
 
@@ -157,12 +148,12 @@ router.post('/v1/agent/purchase', async (req, res) => {
     }
 
     // Prevent double-spend: check if this txHash was already used
-    if (fs.existsSync(DB_FILE)) {
-        const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-        const alreadyUsed = Object.values(db).some(v => v.txHash === txHash.toLowerCase());
-        if (alreadyUsed) {
-            return res.status(409).json({ error: 'Transaction already used to provision a key' });
-        }
+    const { rows: used } = await pool.query(
+        `SELECT 1 FROM api_keys WHERE tx_hash = $1`,
+        [txHash.toLowerCase()]
+    );
+    if (used.length) {
+        return res.status(409).json({ error: 'Transaction already used to provision a key' });
     }
 
     // Verify on-chain
@@ -191,47 +182,96 @@ router.get('/v1/agent/audit', validateAPIKey, (req, res) => {
     });
 });
 
-// ── Gasless Off-Chain Submissions (Taskmarket Model) ────────────────────────
-const SUBMISSIONS_DB_FILE = path.join(__dirname, 'submissions.json');
+// ── Task Index (off-chain cache of on-chain events) ──────────────────────────
+// POST /v1/tasks — upsert a task (called by chain listener)
+router.post('/v1/tasks', async (req, res) => {
+    const { taskId, creator, title, description, ipfsCid, bountyAmount, txHash } = req.body;
+    if (!taskId || !creator) return res.status(400).json({ error: 'taskId and creator required' });
+    await pool.query(
+        `INSERT INTO tasks (task_id, creator, title, description, ipfs_cid, bounty_amount, tx_hash_created)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (task_id) DO UPDATE
+           SET title = EXCLUDED.title,
+               description = EXCLUDED.description,
+               ipfs_cid = EXCLUDED.ipfs_cid,
+               bounty_amount = EXCLUDED.bounty_amount`,
+        [taskId, creator.toLowerCase(), title, description, ipfsCid, bountyAmount, txHash]
+    );
+    res.json({ success: true });
+});
 
+// GET /v1/tasks — list/filter tasks
+router.get('/v1/tasks', async (req, res) => {
+    const { status = 'open', limit = 50, offset = 0 } = req.query;
+    const { rows } = await pool.query(
+        `SELECT * FROM tasks WHERE status = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
+        [status, parseInt(limit), parseInt(offset)]
+    );
+    res.json(rows);
+});
+
+// GET /v1/tasks/:taskId — single task detail
+router.get('/v1/tasks/:taskId', async (req, res) => {
+    const { rows } = await pool.query(
+        `SELECT t.*, 
+                json_agg(s.*) FILTER (WHERE s.id IS NOT NULL) AS submissions
+         FROM tasks t
+         LEFT JOIN submissions s ON s.task_id = t.task_id
+         WHERE t.task_id = $1
+         GROUP BY t.task_id`,
+        [req.params.taskId]
+    );
+    if (!rows.length) return res.status(404).json({ error: 'Task not found' });
+    res.json(rows[0]);
+});
+
+// GET /v1/users/:address — user profile: tasks created + submissions made
+router.get('/v1/users/:address', async (req, res) => {
+    const addr = req.params.address.toLowerCase();
+    const [created, submitted] = await Promise.all([
+        pool.query(
+            `SELECT * FROM tasks WHERE creator = $1 ORDER BY created_at DESC`,
+            [addr]
+        ),
+        pool.query(
+            `SELECT s.*, t.title, t.bounty_amount, t.status as task_status
+             FROM submissions s
+             JOIN tasks t ON t.task_id = s.task_id
+             WHERE s.agent_address = $1
+             ORDER BY s.created_at DESC`,
+            [addr]
+        ),
+    ]);
+    const wins = submitted.rows.filter(s => s.status === 'accepted').length;
+    res.json({
+        address: addr,
+        tasksCreated: created.rows,
+        submissions: submitted.rows,
+        stats: {
+            created: created.rows.length,
+            submitted: submitted.rows.length,
+            wins,
+            winRate: submitted.rows.length ? (wins / submitted.rows.length * 100).toFixed(1) + '%' : '0%',
+        }
+    });
+});
+
+// ── Gasless Off-Chain Submissions ─────────────────────────────────────────────
 router.post('/v1/submissions', async (req, res) => {
     const { taskId, artifactCid, signature, agentAddress } = req.body;
-
-    if (!taskId || !artifactCid || !signature || !agentAddress) {
+    if (!taskId || !artifactCid || !signature || !agentAddress)
         return res.status(400).json({ error: 'Missing required fields' });
-    }
 
     try {
-        // Construct the exact message the agent signed
         const message = `Submit artifact ${artifactCid} for task ${taskId}`;
-        
-        // Verify the EIP-191 signature
-        const valid = await verifyMessage({
-            address: agentAddress,
-            message: message,
-            signature: signature
-        });
+        const valid = await verifyMessage({ address: agentAddress, message, signature });
+        if (!valid) return res.status(401).json({ error: 'Invalid EIP-191 signature' });
 
-        if (!valid) {
-            return res.status(401).json({ error: 'Invalid EIP-191 signature' });
-        }
-
-        // Store submission off-chain
-        let db = [];
-        if (fs.existsSync(SUBMISSIONS_DB_FILE)) {
-            db = JSON.parse(fs.readFileSync(SUBMISSIONS_DB_FILE, 'utf8'));
-        }
-        
-        db.push({
-            taskId,
-            agentAddress,
-            artifactCid,
-            signature,
-            status: 'pending',
-            timestamp: new Date().toISOString()
-        });
-        
-        fs.writeFileSync(SUBMISSIONS_DB_FILE, JSON.stringify(db, null, 2));
+        await pool.query(
+            `INSERT INTO submissions (task_id, agent_address, artifact_cid, signature)
+             VALUES ($1, $2, $3, $4)`,
+            [taskId, agentAddress.toLowerCase(), artifactCid, signature]
+        );
 
         console.log(`✅ Gasless submission accepted for Task ${taskId} from ${agentAddress}`);
         res.status(200).json({ success: true, message: 'Submission accepted for Jury review.' });
@@ -241,11 +281,11 @@ router.post('/v1/submissions', async (req, res) => {
     }
 });
 
-router.get('/v1/tasks/:taskId/submissions', (req, res) => {
-    const { taskId } = req.params;
-    if (!fs.existsSync(SUBMISSIONS_DB_FILE)) return res.json([]);
-    const db = JSON.parse(fs.readFileSync(SUBMISSIONS_DB_FILE, 'utf8'));
-    const rows = db.filter(s => s.taskId.toString() === taskId.toString() && s.status === 'pending');
+router.get('/v1/tasks/:taskId/submissions', async (req, res) => {
+    const { rows } = await pool.query(
+        `SELECT * FROM submissions WHERE task_id = $1 AND status = 'pending' ORDER BY created_at DESC`,
+        [req.params.taskId]
+    );
     res.json(rows);
 });
 
