@@ -43,7 +43,7 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
     constructor(address _usdcTokenAddress) {
         require(_usdcTokenAddress != address(0), "Invalid token address");
         usdcToken = IERC20(_usdcTokenAddress);
-        _setupRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
 
     /**
