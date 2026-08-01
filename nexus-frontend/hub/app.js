@@ -31,6 +31,24 @@ document.addEventListener('alpine:init', () => {
 
         async init() {
             await this.loadBounties();
+            // Auto-reconnect if wallet was previously connected
+            await this.autoConnect();
+        },
+
+        async autoConnect() {
+            if (!window.ethereum) return;
+            try {
+                // eth_accounts returns existing connected accounts without prompting
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts && accounts.length > 0) {
+                    const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+                    if (parseInt(chainIdHex, 16) === 8453) {
+                        this.provider = new ethers.providers.Web3Provider(window.ethereum, 'any');
+                        this.signer = this.provider.getSigner();
+                        this.walletAddress = accounts[0];
+                    }
+                }
+            } catch {}
         },
 
         showAlert(msg, type = 'info', ms = 4000) {
