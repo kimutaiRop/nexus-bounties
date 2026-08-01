@@ -19,7 +19,11 @@ io.on('connection', socket => {
 });
 
 // --- BullMQ Worker: processes payment events from the queue ---
-const connection = new Redis(process.env.REDIS_URL || 'redis://127.0.0.1:6379');
+// Valkey/Redis connection — maxRetriesPerRequest must be null for BullMQ blocking commands
+const connection = new Redis(process.env.REDIS_URL || 'redis://127.0.0.1:6379', {
+    maxRetriesPerRequest: null,
+    enableReadyCheck: false,
+});
 
 const worker = new Worker('NexusPayments', async job => {
     const { buyer, amount, txHash } = job.data;
