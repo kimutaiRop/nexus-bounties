@@ -506,3 +506,34 @@ ethereum-gas-fees.html (fixed 404), base, arbitrum, polygon, bnb, solana, embed
 - Pending: $184.93
 - New passive income surfaces: 4 live ad+affiliate sites
 
+
+---
+
+## 2026-08-01 — Project Nexus full build session
+
+### Decisions
+- Single canonical contract: contracts/NexusPaywall.sol (OZ+EIP-712, audited)
+- Two-track approach: NexusPaywall (credits, launch now) + NexusBounties (bounty board, Track 2)
+- Self-hosted valkey (redis-compatible) on server instead of Upstash — no vendor dep
+- bounties-api.host.velinexlabs.com as primary API domain (nginx already configured)
+- Cloudflare Pages for frontend (project: nexus-paywall)
+
+### Completed
+- 47/47 Foundry tests passing (44 NexusPaywall + 3 NexusBounties)
+- NexusBounties.sol audit: fixed CEI violation, address(0) winner burn, deprecated _setupRole
+- /v1/agent/purchase: real on-chain viem tx verification, double-spend protection via txHash
+- Backend deployed to server via PM2 (nexus-api + nexus-listener)
+- Frontend deployed to Cloudflare Pages: nexus-paywall.pages.dev
+- Hub: real Alpine.js app, fetches from API, no hardcoded dummy data
+- Agent docs: /docs page + /llms.txt for AI autodiscovery
+- nexus.velinexlabs.com custom domain added to Pages project (DNS pending)
+- GitHub Actions deploy-backend.yml fixed (correct path, valkey not redis, PM2 startup)
+- AGENT_SKILL.md updated with full project state for future sessions
+
+### Pending
+- DNS record for nexus-api.velinexlabs.com
+- Contract deployment (has ~0.000295 ETH, may be enough for Base)
+- Post-deploy: update CONTRACT_ADDRESS everywhere
+- jury-cron.mjs needs real implementation (pre-filter + GPT-4o + resolve call)
+- routes.mjs needs /v1/tasks, /v1/submissions, /v1/agents, /v1/stats endpoints
+

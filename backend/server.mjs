@@ -12,6 +12,16 @@ await initDB();
 
 // --- Express + Socket.io Server ---
 const app = express();
+
+// CORS — allow all origins so the frontend can call the API
+app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS,PUT,DELETE');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-api-key,Authorization');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+});
+
 app.use(express.json());
 app.use(routes);
 

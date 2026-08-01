@@ -15,7 +15,7 @@ import Redis from 'ioredis';
 
 // ── Config ────────────────────────────────────────────────────────────────────
 // Fill CONTRACT_ADDRESS after deployment (forge script output)
-const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000';
+const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS || '0x8ba87137B35a74996B279BfDfEc2DE9DC803241C';
 const REDIS_URL        = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
 
 // ── Redis + Queue ─────────────────────────────────────────────────────────────

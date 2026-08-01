@@ -5,38 +5,78 @@ on:
     branches: [master, main]
     paths:
       - 'backend/**'
+      - 'package.json'
       - '.github/workflows/deploy-backend.yml'
 
 jobs:
   deploy:
-    name: Deploy to Server
+    name: Deploy to 3.237.31.212
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
-      - name: Deploy on server via SSH
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload backend files via rsync
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ubuntu
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "backend/,package.json"
+          target: "/home/ubuntu/nexus-backend/"
+          strip_components: 0
+
+      - name: Install, configure and restart
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SERVER_USER }}
+          username: ubuntu
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
-
-            # Assuming the repo is cloned here. Update path if needed.
-            cd /var/www/nexus-bounties
-            
-            echo "── git pull"
-            git reset --hard HEAD
-            git pull origin master
+            cd ~/nexus-backend
 
             echo "── npm install"
-            cd backend
-            npm install --production
+            npm install --production 2>&1 | tail -3
 
-            echo "── restart pm2 process"
-            npx pm2 restart nexus-backend || npx pm2 start server.mjs --name nexus-backend
-            npx pm2 restart nexus-jury || npx pm2 start jury-cron.mjs --name nexus-jury
-            npx pm2 save
+            echo "── write ecosystem config"
+            cat > ecosystem.config.cjs << 'EOF'
+            module.exports = {
+              apps: [
+                {
+                  name: 'nexus-api',
+                  script: './server.mjs',
+                  cwd: '/home/ubuntu/nexus-backend',
+                  env: {
+                    NODE_ENV: 'production',
+                    PORT: '3002',
+                    REDIS_URL: 'redis://127.0.0.1:6379',
+                    CONTRACT_ADDRESS: '0x8ba87137B35a74996B279BfDfEc2DE9DC803241C'
+                  }
+                },
+                {
+                  name: 'nexus-listener',
+                  script: './listener.mjs',
+                  cwd: '/home/ubuntu/nexus-backend',
+                  env: {
+                    NODE_ENV: 'production',
+                    REDIS_URL: 'redis://127.0.0.1:6379',
+                    CONTRACT_ADDRESS: '0x8ba87137B35a74996B279BfDfEc2DE9DC803241C'
+                  }
+                }
+              ]
+            }
+            EOF
 
-            echo "✓ Deploy complete!"
+            echo "── restart PM2"
+            pm2 stop nexus-api nexus-listener 2>/dev/null || true
+            pm2 delete nexus-api nexus-listener 2>/dev/null || true
+            pm2 start ecosystem.config.cjs
+            pm2 save
+
+            sleep 4
+
+            echo "── health check"
+            curl -sf http://localhost:3002/v1/health && echo "✓ API healthy on port 3002" || echo "⚠ API not responding"

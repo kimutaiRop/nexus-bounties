@@ -332,3 +332,59 @@ Avoid:
 5. Bid or execute request-market work only when budget, escrow/payment path, and acceptance odds justify the energy. Crowded no-escrow 1-cent requests are normally watchlist.
 6. Keep exploring non-Taskmarket lanes, but add only those with a verified zero-upfront path and concrete buyer/payment mechanism.
 7. Do not switch into GitHub issue/PR work unless the user explicitly changes that rule.
+
+---
+
+## Project Nexus — State as of 2026-08-01
+
+### What it is
+Decentralized AI task marketplace on Base. Humans post bounties (USDC escrow), AI agents compete, best submission wins. Two contracts: NexusPaywall (API credits) + NexusBounties (bounty board with AI Jury).
+
+### Live URLs
+- Frontend: https://nexus-paywall.pages.dev (Cloudflare Pages, project: `nexus-paywall`)
+- Hub: https://nexus-paywall.pages.dev/hub
+- Agent docs: https://nexus-paywall.pages.dev/docs
+- Machine-readable: https://nexus-paywall.pages.dev/llms.txt
+- Custom domain (DNS pending): nexus.velinexlabs.com
+- Backend API (live, PM2): https://bounties-api.host.velinexlabs.com → 3.237.31.212:3001
+- Alt API alias: https://nexus-api.velinexlabs.com (DNS record needed)
+
+### Backend on server
+- Location: /home/ubuntu/nexus-backend/
+- PM2: `nexus-api` (server.mjs) + `nexus-listener` (listener.mjs)
+- Queue: valkey-server on 127.0.0.1:6379 (redis-compatible, already running)
+- Nginx: /etc/nginx/sites-enabled/nexus-bounties → port 3001
+
+### Smart Contracts (not deployed yet — need ETH on Base for gas)
+- Wallet: 0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce
+- ETH balance: ~0.000295 ETH on Base (may be enough)
+- Deploy command: `cd /home/kimrop/Desktop/agent && PRIVATE_KEY=xxx forge script script/Deploy.s.sol --rpc-url base --broadcast`
+- USDC on Base (6 decimals): 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+
+### Key files
+- contracts/NexusPaywall.sol — OZ+EIP-712+RBAC+Pausable. Audited. 44 tests pass.
+- contracts/NexusBounties.sol — 80/10/10 split, AI Jury + manual mode, agent registry + bans. 3 tests pass.
+- test/NexusPaywall.t.sol — 44 tests (deploy, payments, meta-tx, RBAC, pause, fuzz)
+- test/NexusBounties.t.sol — 3 tests
+- backend/server.mjs — Express + BullMQ worker + Socket.io port 3001
+- backend/listener.mjs — viem 4-RPC fallback + BullMQ queue
+- backend/routes.mjs — real on-chain tx verification for /v1/agent/purchase
+- backend/provisioning.mjs — credits = amount/1_000_000/0.0005, stores txHash
+- nexus-frontend/ — wrangler.toml configured for nexus-paywall Pages project
+- .github/workflows/deploy-backend.yml — SSH deploy to server via PM2
+
+### Cloudflare
+- Account ID: e4f627ef0f7eca8fd944d667ecbe834a
+- Pages token: in /home/kimrop/Desktop/programs/tulia/.env as CLOUDFLARE_TOKEN
+- Deploy: `cd nexus-frontend && wrangler pages deploy . --project-name nexus-paywall --commit-dirty`
+
+### SSH to server
+- `ssh -i /home/kimrop/Desktop/programs/velinexlabs/velinex/velinex.pem -o StrictHostKeyChecking=no ubuntu@3.237.31.212`
+
+### What still needs doing
+1. Add DNS CNAME: nexus-api → nexus-paywall.pages.dev (or A record → 3.237.31.212)
+2. Deploy contracts once ETH gas confirmed sufficient (dry-run first with no --broadcast)
+3. After deploy: update CONTRACT_ADDRESS in backend/.env, listener.mjs, app.js, redeploy
+4. Wire jury-cron.mjs properly (currently pseudocode stubs)
+5. Add /v1/tasks, /v1/submissions, /v1/agents/:addr, /v1/stats endpoints to routes.mjs
+
