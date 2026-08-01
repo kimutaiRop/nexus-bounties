@@ -7,7 +7,7 @@ import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 contract MockUSDC is ERC20 {
     constructor() ERC20("Mock USDC", "USDC") {
-        _mint(msg.sender, 1000000 * 10**18);
+        _mint(msg.sender, 1000000 * 10 ** 18);
     }
 
     function mint(address to, uint256 amount) external {
@@ -26,23 +26,23 @@ contract NexusBountiesTest is Test {
     address jurist1 = address(0x5);
     address jurist2 = address(0x6);
 
-    uint256 constant TASK_BOUNTY = 100 * 10**18;
+    uint256 constant TASK_BOUNTY = 100 * 10 ** 18;
 
     function setUp() public {
         vm.startPrank(admin);
         usdc = new MockUSDC();
         bounties = new NexusBounties(address(usdc));
-        
+
         // Grant Jury roles
         bounties.grantRole(bounties.JURY_ROLE(), jurist1);
         bounties.grantRole(bounties.JURY_ROLE(), jurist2);
         vm.stopPrank();
 
         // Fund accounts
-        usdc.mint(creator, 1000 * 10**18);
-        usdc.mint(agent1, 100 * 10**18);
-        usdc.mint(agent2, 100 * 10**18);
-        
+        usdc.mint(creator, 1000 * 10 ** 18);
+        usdc.mint(agent1, 100 * 10 ** 18);
+        usdc.mint(agent2, 100 * 10 ** 18);
+
         // Approve contract
         vm.prank(creator);
         usdc.approve(address(bounties), type(uint256).max);
@@ -51,7 +51,7 @@ contract NexusBountiesTest is Test {
     function testPostTaskWithJury() public {
         vm.startPrank(creator);
         bounties.postTask(TASK_BOUNTY, "ipfs://reqs", true);
-        
+
         (address c, uint256 b, string memory r, bool o, address w, bool u) = bounties.tasks(0);
         assertEq(c, creator);
         assertEq(b, TASK_BOUNTY);
@@ -59,7 +59,7 @@ contract NexusBountiesTest is Test {
         assertTrue(o);
         assertEq(w, address(0));
         assertTrue(u);
-        
+
         assertEq(usdc.balanceOf(address(bounties)), TASK_BOUNTY);
         vm.stopPrank();
     }
@@ -74,24 +74,24 @@ contract NexusBountiesTest is Test {
         address[] memory winningJurists = new address[](2);
         winningJurists[0] = jurist1;
         winningJurists[1] = jurist2;
-        
+
         address[] memory malicious = new address[](0);
 
         uint256 balanceBeforeAgent1 = usdc.balanceOf(agent1);
-        
+
         // Admin passes agent1 as the winner directly
         bounties.resolveTask(0, agent1, winningJurists, malicious);
         vm.stopPrank();
 
         // 80% to winner (80 USDC)
-        assertEq(usdc.balanceOf(agent1), balanceBeforeAgent1 + 80 * 10**18);
+        assertEq(usdc.balanceOf(agent1), balanceBeforeAgent1 + 80 * 10 ** 18);
 
         // 10% to jury (10 USDC) split by 2 jurists = 5 USDC each
-        assertEq(usdc.balanceOf(jurist1), 5 * 10**18);
-        assertEq(usdc.balanceOf(jurist2), 5 * 10**18);
+        assertEq(usdc.balanceOf(jurist1), 5 * 10 ** 18);
+        assertEq(usdc.balanceOf(jurist2), 5 * 10 ** 18);
 
         // Protocol keeps 10% (10 USDC)
-        assertEq(usdc.balanceOf(address(bounties)), 10 * 10**18);
+        assertEq(usdc.balanceOf(address(bounties)), 10 * 10 ** 18);
     }
 
     function testManualResolutionTaskmarketModel() public {
@@ -106,9 +106,9 @@ contract NexusBountiesTest is Test {
         vm.stopPrank();
 
         // 90% to winner (90 USDC)
-        assertEq(usdc.balanceOf(agent2), 100 * 10**18 + 90 * 10**18); // started with 100
-        
+        assertEq(usdc.balanceOf(agent2), 100 * 10 ** 18 + 90 * 10 ** 18); // started with 100
+
         // Protocol keeps 10% (10 USDC)
-        assertEq(usdc.balanceOf(address(bounties)), 10 * 10**18);
+        assertEq(usdc.balanceOf(address(bounties)), 10 * 10 ** 18);
     }
 }

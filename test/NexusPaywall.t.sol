@@ -18,11 +18,11 @@ import "../contracts/NexusPaywall.sol";
 
 // ── Minimal ERC-20 mock ──────────────────────────────────────────────────────
 contract MockUSDC {
-    string public name     = "USD Coin";
-    string public symbol   = "USDC";
-    uint8  public decimals = 6;
+    string public name = "USD Coin";
+    string public symbol = "USDC";
+    uint8 public decimals = 6;
 
-    mapping(address => uint256)                     public balanceOf;
+    mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
 
     bool public shouldFailTransfer;
@@ -44,35 +44,40 @@ contract MockUSDC {
         if (shouldFailTransfer) return false;
         require(balanceOf[msg.sender] >= amount, "insufficient balance");
         balanceOf[msg.sender] -= amount;
-        balanceOf[to]         += amount;
-        lastTransferTo         = to;
-        lastTransferAmount     = amount;
+        balanceOf[to] += amount;
+        lastTransferTo = to;
+        lastTransferAmount = amount;
         return true;
     }
 
     function transferFrom(address from, address to, uint256 amount) external returns (bool) {
         if (shouldFailTransferFrom) return false;
         require(allowance[from][msg.sender] >= amount, "insufficient allowance");
-        require(balanceOf[from] >= amount,              "insufficient balance");
+        require(balanceOf[from] >= amount, "insufficient balance");
         allowance[from][msg.sender] -= amount;
-        balanceOf[from]             -= amount;
-        balanceOf[to]               += amount;
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
         return true;
     }
 
-    function setFailTransfer(bool fail)     external { shouldFailTransfer     = fail; }
-    function setFailTransferFrom(bool fail) external { shouldFailTransferFrom = fail; }
+    function setFailTransfer(bool fail) external {
+        shouldFailTransfer = fail;
+    }
+
+    function setFailTransferFrom(bool fail) external {
+        shouldFailTransferFrom = fail;
+    }
 }
 
 // ── Reentrancy attacker mock ──────────────────────────────────────────────────
 contract ReentrancyAttacker {
     NexusPaywall public target;
-    MockUSDC     public token;
-    uint256      public attackCount;
+    MockUSDC public token;
+    uint256 public attackCount;
 
     constructor(NexusPaywall _target, MockUSDC _token) {
         target = _target;
-        token  = _token;
+        token = _token;
     }
 
     function attack(uint256 amount) external {
@@ -91,24 +96,22 @@ contract ReentrancyAttacker {
 
 // ── Main test contract ────────────────────────────────────────────────────────
 contract NexusPaywallTest is Test {
-
     NexusPaywall public paywall;
-    MockUSDC     public usdc;
+    MockUSDC public usdc;
 
-    address owner    = address(0xA11CE);
-    address relayer  = address(0xBEEF);
-    address buyer1   = address(0xB1);
-    address buyer2   = address(0xB2);
+    address owner = address(0xA11CE);
+    address relayer = address(0xBEEF);
+    address buyer1 = address(0xB1);
+    address buyer2 = address(0xB2);
     address attacker = address(0xBAD);
-    address nobody   = address(0xDEAD);
+    address nobody = address(0xDEAD);
 
-    uint256 constant MIN_PRICE   = 500_000;  // $0.50 USDC
+    uint256 constant MIN_PRICE = 500_000; // $0.50 USDC
     uint256 constant BUYER_FUNDS = 100_000_000; // $100 USDC
 
     // EIP-712 type hash (must match contract)
-    bytes32 constant PAYMENT_TYPEHASH = keccak256(
-        "Payment(address buyer,uint256 amount,uint256 nonce,uint256 deadline)"
-    );
+    bytes32 constant PAYMENT_TYPEHASH =
+        keccak256("Payment(address buyer,uint256 amount,uint256 nonce,uint256 deadline)");
 
     // Events
     event PaymentReceived(address indexed buyer, uint256 amount, bool viaRelayer);
@@ -125,10 +128,10 @@ contract NexusPaywallTest is Test {
         vm.stopPrank();
 
         // Fund test accounts
-        usdc.mint(buyer1,   BUYER_FUNDS);
-        usdc.mint(buyer2,   BUYER_FUNDS);
+        usdc.mint(buyer1, BUYER_FUNDS);
+        usdc.mint(buyer2, BUYER_FUNDS);
         usdc.mint(attacker, BUYER_FUNDS);
-        usdc.mint(relayer,  BUYER_FUNDS);
+        usdc.mint(relayer, BUYER_FUNDS);
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -291,10 +294,12 @@ contract NexusPaywallTest is Test {
 
     function test_withdraw_canBeCalledMultipleTimes() public {
         _depositFunds(MIN_PRICE);
-        vm.prank(owner); paywall.withdraw();
+        vm.prank(owner);
+        paywall.withdraw();
 
         _depositFunds(MIN_PRICE * 2);
-        vm.prank(owner); paywall.withdraw();
+        vm.prank(owner);
+        paywall.withdraw();
 
         assertEq(paywall.contractBalance(), 0);
     }
@@ -375,8 +380,10 @@ contract NexusPaywallTest is Test {
     }
 
     function test_unpause_allowsPaymentsAgain() public {
-        vm.prank(owner); paywall.pause();
-        vm.prank(owner); paywall.unpause();
+        vm.prank(owner);
+        paywall.pause();
+        vm.prank(owner);
+        paywall.unpause();
         assertFalse(paywall.paused());
 
         vm.startPrank(buyer1);
@@ -396,33 +403,27 @@ contract NexusPaywallTest is Test {
     // 8. EIP-712 META-TRANSACTION (gasless)
     // ════════════════════════════════════════════════════════════════
 
-    function _signPayment(
-        uint256 buyerPk,
-        address buyer,
-        uint256 amount,
-        uint256 nonce,
-        uint256 deadline
-    ) internal view returns (uint8 v, bytes32 r, bytes32 s) {
-        bytes32 structHash = keccak256(abi.encode(
-            PAYMENT_TYPEHASH, buyer, amount, nonce, deadline
-        ));
-        bytes32 domainSep  = paywall.domainSeparator();
-        bytes32 digest     = keccak256(abi.encodePacked("\x19\x01", domainSep, structHash));
+    function _signPayment(uint256 buyerPk, address buyer, uint256 amount, uint256 nonce, uint256 deadline)
+        internal
+        view
+        returns (uint8 v, bytes32 r, bytes32 s)
+    {
+        bytes32 structHash = keccak256(abi.encode(PAYMENT_TYPEHASH, buyer, amount, nonce, deadline));
+        bytes32 domainSep = paywall.domainSeparator();
+        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSep, structHash));
         (v, r, s) = vm.sign(buyerPk, digest);
     }
 
     function test_metaTx_relayerCanExecute() public {
-        uint256 buyerPk   = 0xBEEEEF;
-        address buyer     = vm.addr(buyerPk);
-        uint256 deadline  = block.timestamp + 1 hours;
+        uint256 buyerPk = 0xBEEEEF;
+        address buyer = vm.addr(buyerPk);
+        uint256 deadline = block.timestamp + 1 hours;
 
         usdc.mint(buyer, BUYER_FUNDS);
         vm.prank(buyer);
         usdc.approve(address(paywall), MIN_PRICE);
 
-        (uint8 v, bytes32 r, bytes32 s) = _signPayment(
-            buyerPk, buyer, MIN_PRICE, 0, deadline
-        );
+        (uint8 v, bytes32 r, bytes32 s) = _signPayment(buyerPk, buyer, MIN_PRICE, 0, deadline);
 
         vm.expectEmit(true, false, false, true);
         emit PaymentReceived(buyer, MIN_PRICE, true);
@@ -435,8 +436,8 @@ contract NexusPaywallTest is Test {
     }
 
     function test_metaTx_nonceIncrementsAfterUse() public {
-        uint256 buyerPk  = 0xBEEEEF;
-        address buyer    = vm.addr(buyerPk);
+        uint256 buyerPk = 0xBEEEEF;
+        address buyer = vm.addr(buyerPk);
         uint256 deadline = block.timestamp + 1 hours;
 
         usdc.mint(buyer, BUYER_FUNDS);
@@ -458,8 +459,8 @@ contract NexusPaywallTest is Test {
     }
 
     function test_metaTx_revertsOnExpiredDeadline() public {
-        uint256 buyerPk  = 0xBEEEEF;
-        address buyer    = vm.addr(buyerPk);
+        uint256 buyerPk = 0xBEEEEF;
+        address buyer = vm.addr(buyerPk);
         uint256 deadline = block.timestamp - 1; // already expired
 
         usdc.mint(buyer, BUYER_FUNDS);
@@ -474,10 +475,10 @@ contract NexusPaywallTest is Test {
     }
 
     function test_metaTx_revertsOnWrongSigner() public {
-        uint256 buyerPk   = 0xBEEEEF;
-        uint256 wrongPk   = 0x999999;
-        address buyer     = vm.addr(buyerPk);
-        uint256 deadline  = block.timestamp + 1 hours;
+        uint256 buyerPk = 0xBEEEEF;
+        uint256 wrongPk = 0x999999;
+        address buyer = vm.addr(buyerPk);
+        uint256 deadline = block.timestamp + 1 hours;
 
         usdc.mint(buyer, BUYER_FUNDS);
         vm.prank(buyer);
@@ -492,8 +493,8 @@ contract NexusPaywallTest is Test {
     }
 
     function test_metaTx_revertsOnReplay() public {
-        uint256 buyerPk  = 0xBEEEEF;
-        address buyer    = vm.addr(buyerPk);
+        uint256 buyerPk = 0xBEEEEF;
+        address buyer = vm.addr(buyerPk);
         uint256 deadline = block.timestamp + 1 hours;
 
         usdc.mint(buyer, BUYER_FUNDS);
@@ -513,8 +514,8 @@ contract NexusPaywallTest is Test {
     }
 
     function test_metaTx_revertsIfNotRelayer() public {
-        uint256 buyerPk  = 0xBEEEEF;
-        address buyer    = vm.addr(buyerPk);
+        uint256 buyerPk = 0xBEEEEF;
+        address buyer = vm.addr(buyerPk);
         uint256 deadline = block.timestamp + 1 hours;
 
         (uint8 v, bytes32 r, bytes32 s) = _signPayment(buyerPk, buyer, MIN_PRICE, 0, deadline);
@@ -525,10 +526,11 @@ contract NexusPaywallTest is Test {
     }
 
     function test_metaTx_revertsWhenPaused() public {
-        vm.prank(owner); paywall.pause();
+        vm.prank(owner);
+        paywall.pause();
 
-        uint256 buyerPk  = 0xBEEEEF;
-        address buyer    = vm.addr(buyerPk);
+        uint256 buyerPk = 0xBEEEEF;
+        address buyer = vm.addr(buyerPk);
         uint256 deadline = block.timestamp + 1 hours;
 
         (uint8 v, bytes32 r, bytes32 s) = _signPayment(buyerPk, buyer, MIN_PRICE, 0, deadline);

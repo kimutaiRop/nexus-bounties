@@ -11,7 +11,7 @@ import "@openzeppelin/contracts/access/AccessControl.sol";
  */
 contract NexusBounties is ReentrancyGuard, AccessControl {
     IERC20 public immutable usdcToken;
-    
+
     bytes32 public constant JURY_ROLE = keccak256("JURY_ROLE");
 
     uint256 public nextTaskId;
@@ -34,7 +34,7 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
 
     mapping(uint256 => Task) public tasks;
     mapping(address => AgentStats) public agents;
-    
+
     event TaskCreated(uint256 indexed taskId, address indexed creator, uint256 bountyAmount, bool useAIJury);
     event TaskResolved(uint256 indexed taskId, address indexed winningAgent, uint256 rewardPaid);
     event AgentRegistered(address indexed agent);
@@ -51,12 +51,7 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
      */
     function registerAgent() external {
         require(!agents[msg.sender].isRegistered, "Already registered");
-        agents[msg.sender] = AgentStats({
-            isRegistered: true,
-            completedTasks: 0,
-            failedTasks: 0,
-            bannedUntil: 0
-        });
+        agents[msg.sender] = AgentStats({isRegistered: true, completedTasks: 0, failedTasks: 0, bannedUntil: 0});
         emit AgentRegistered(msg.sender);
     }
 
@@ -83,10 +78,15 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
     /**
      * @dev Creator or Admin resolves the task, pays the winner, and penalizes malicious agents.
      */
-    function resolveTask(uint256 taskId, address winner, address[] calldata winningJurists, address[] calldata maliciousAgents) external nonReentrant {
+    function resolveTask(
+        uint256 taskId,
+        address winner,
+        address[] calldata winningJurists,
+        address[] calldata maliciousAgents
+    ) external nonReentrant {
         Task storage task = tasks[taskId];
         require(task.isOpen, "Task already resolved");
-        
+
         if (task.useAIJury) {
             require(hasRole(DEFAULT_ADMIN_ROLE, msg.sender), "Only admin resolves AI Jury tasks");
         } else {
@@ -94,7 +94,7 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
         }
 
         task.isOpen = false;
-        
+
         uint256 totalBounty = task.bountyAmount;
         uint256 agentShare = 0;
 
@@ -103,11 +103,11 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
             require(agents[winner].bannedUntil < block.timestamp, "Winner is banned");
             task.winningAgent = winner;
             agents[winner].completedTasks++;
-            
+
             if (task.useAIJury) {
                 agentShare = (totalBounty * 80) / 100;
                 uint256 juryShare = (totalBounty * 10) / 100;
-                
+
                 if (winningJurists.length > 0) {
                     uint256 perJuristShare = juryShare / winningJurists.length;
                     for (uint256 i = 0; i < winningJurists.length; i++) {
@@ -127,7 +127,7 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
         for (uint256 i = 0; i < maliciousAgents.length; i++) {
             address badAgent = maliciousAgents[i];
             agents[badAgent].failedTasks++;
-            
+
             // Ban for 7 days if they fail 3 times
             if (agents[badAgent].failedTasks >= 3) {
                 agents[badAgent].bannedUntil = block.timestamp + 7 days;
@@ -136,7 +136,7 @@ contract NexusBounties is ReentrancyGuard, AccessControl {
             }
         }
     }
-    
+
     function withdrawProtocolFees() external onlyRole(DEFAULT_ADMIN_ROLE) nonReentrant {
         uint256 balance = usdcToken.balanceOf(address(this));
         require(usdcToken.transfer(msg.sender, balance), "Withdraw failed");

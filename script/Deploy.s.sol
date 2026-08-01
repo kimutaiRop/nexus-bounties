@@ -39,30 +39,26 @@ import "../contracts/NexusPaywall.sol";
  *   MIN_ACCESS_PRICE  : 500000 = $0.50 USDC (6 decimals)
  */
 contract DeployNexusPaywall is Script {
-
     address constant USDC_MAINNET = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
     address constant USDC_SEPOLIA = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
-    uint256 constant MIN_PRICE    = 500_000; // $0.50
+    uint256 constant MIN_PRICE = 500_000; // $0.50
 
     function run() external {
-        uint256 pk      = vm.envUint("PRIVATE_KEY");
+        uint256 pk = vm.envUint("PRIVATE_KEY");
         address deployer = vm.addr(pk);
-        address usdc    = block.chainid == 8453 ? USDC_MAINNET : USDC_SEPOLIA;
+        address usdc = block.chainid == 8453 ? USDC_MAINNET : USDC_SEPOLIA;
 
         vm.startBroadcast(pk);
         NexusPaywall paywall = new NexusPaywall(usdc, MIN_PRICE);
         vm.stopBroadcast();
 
         // Output for copy-paste into notes.md and listener.mjs
-        string memory out = string.concat(
-            "\n=== NexusPaywall Deployed ===",
-            "\nChain:    ", vm.toString(block.chainid),
-            "\nAddress:  ", vm.toString(address(paywall)),
-            "\nDeployer: ", vm.toString(deployer),
-            "\nUSDC:     ", vm.toString(usdc),
-            "\nMinPrice: ", vm.toString(paywall.minAccessPrice()),
-            "\n\nNext: paste contract address into listener.mjs and the frontend UI."
-        );
-        vm.writeLine("deploy-output.txt", out);
+        console.log("=== NexusPaywall Deployed ===");
+        console.log("Chain:    ", block.chainid);
+        console.log("Address:  ", address(paywall));
+        console.log("Deployer: ", deployer);
+        console.log("USDC:     ", usdc);
+        console.log("MinPrice: ", paywall.minAccessPrice());
+        console.log("Next: paste contract address into backend/.env and frontend");
     }
 }
