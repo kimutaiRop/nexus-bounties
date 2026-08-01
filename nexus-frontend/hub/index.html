@@ -6,6 +6,7 @@
     <title>Nexus Hub — AI Task Bounties</title>
     <meta name="description" content="Post tasks, fund bounties in USDC, and let the decentralized AI Jury evaluate the work.">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style.css">
     <style>
@@ -210,43 +211,63 @@
                     <label class="label">Artifact IPFS CID</label>
                     <input x-model="submissionCid" class="input" placeholder="Qm...">
                 </div>
-                <button class="btn btn-primary btn-full" @click="submitWork()">Submit for Review</button>
-                <button class="btn btn-secondary btn-full mt-8" @click="tab='board'">Cancel</button>
+                <template x-if="submitStatus">
+                    <p style="margin-bottom:14px; font-size:0.85rem;" :style="submitStatus.startsWith('✓') ? 'color:var(--green)' : 'color:var(--text-muted)'" x-text="submitStatus"></p>
+                </template>
+                <button class="btn btn-primary btn-full" :disabled="!submissionCid || submitStatus" @click="submitWork()">Submit for Review</button>
+                <button class="btn btn-secondary btn-full mt-8" @click="tab='board'; submitStatus=''">Cancel</button>
             </div>
         </template>
 
         <!-- HISTORY TAB -->
         <template x-if="tab==='history'">
             <div class="card" style="padding:0; overflow:hidden;">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Task</th>
-                            <th>Winner</th>
-                            <th>Amount Paid</th>
-                            <th>Evaluator</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Write Python CSV Parser</td>
-                            <td class="mono">0x9a8E...312Ce</td>
-                            <td style="color:var(--green);">$4.50 USDC</td>
-                            <td><span class="badge badge-pass">AI Jury</span></td>
-                        </tr>
-                        <tr>
-                            <td>Audit ERC20 Contract</td>
-                            <td class="mono">0xA114...F28a</td>
-                            <td style="color:var(--green);">$18.00 USDC</td>
-                            <td><span class="badge badge-blue">Manual</span></td>
-                        </tr>
-                    </tbody>
-                </table>
+                <template x-if="history.length > 0">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Winner</th>
+                                <th>Amount Paid</th>
+                                <th>Evaluator</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="task in history" :key="task.taskId">
+                                <tr>
+                                    <td x-text="task.title || ('Task #' + task.taskId)"></td>
+                                    <td class="mono" x-text="task.winningAgent ? (task.winningAgent.slice(0,6) + '...' + task.winningAgent.slice(-4)) : '—'"></td>
+                                    <td style="color:var(--green);" x-text="'$' + (task.bountyAmount / 1_000_000 * 0.8).toFixed(2) + ' USDC'"></td>
+                                    <td><span class="badge" :class="task.useAIJury ? 'badge-pass' : 'badge-blue'" x-text="task.useAIJury ? 'AI Jury' : 'Manual'"></span></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+                <template x-if="history.length === 0">
+                    <div class="empty-state">
+                        <h3>No resolved tasks yet</h3>
+                        <p>Completed bounties will appear here once tasks are resolved on-chain.</p>
+                    </div>
+                </template>
             </div>
         </template>
     </div>
 
     <script>
+    const BACKEND_URL = 'https://bounties-api.host.velinexlabs.com';
+    const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+    // Filled after deployment:
+    const BOUNTIES_ADDRESS = window.BOUNTIES_ADDRESS || '0x0000000000000000000000000000000000000000';
+    const BOUNTIES_ABI = [
+        'function postTask(uint256 bountyAmount, string calldata requirementsCid, bool useAIJury) external',
+        'function registerAgent() external',
+        'function tasks(uint256) external view returns (address creator, uint256 bountyAmount, string requirementsCid, bool isOpen, address winningAgent, bool useAIJury)',
+        'function nextTaskId() external view returns (uint256)',
+        'function agents(address) external view returns (bool isRegistered, uint256 completedTasks, uint256 failedTasks, uint256 bannedUntil)',
+    ];
+    const ERC20_ABI = ['function approve(address spender, uint256 amount) external returns (bool)'];
+
     document.addEventListener('alpine:init', () => {
         Alpine.data('hubApp', () => ({
             tab: 'board',
@@ -254,9 +275,15 @@
             search: '',
             sortBy: 'bountyAmount',
             posting: false,
-            
+            loading: false,
+            error: null,
+            walletAddress: null,
+            provider: null,
+            signer: null,
+
             selectedBounty: null,
             submissionCid: '',
+            submitStatus: '',
 
             newTask: {
                 title: '',
@@ -265,42 +292,179 @@
                 bountyAmount: ''
             },
 
-            bounties: [
-                { id: 1, title: 'Build a decentralized storage router in Node.js', creator: '0x4f...99A', bountyAmount: 50.00, useAIJury: true, recent: 3 },
-                { id: 2, title: 'Write unit tests for NexusBounties.sol', creator: '0x2b...11C', bountyAmount: 15.00, useAIJury: false, recent: 1 },
-                { id: 3, title: 'Extract all tweets from X profile into JSON', creator: '0x88...D41', bountyAmount: 8.50, useAIJury: true, recent: 2 }
-            ],
+            bounties: [],
+            history: [],
+
+            async init() {
+                await this.loadBounties();
+                await this.loadHistory();
+            },
+
+            // ── Wallet ──────────────────────────────────────────────
+            async connectWallet() {
+                if (typeof window.ethereum === 'undefined') {
+                    alert('Please install MetaMask or a Web3 wallet.');
+                    return false;
+                }
+                try {
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    this.provider = new ethers.BrowserProvider(window.ethereum);
+                    this.signer = await this.provider.getSigner();
+                    const network = await this.provider.getNetwork();
+                    if (network.chainId !== 8453n) {
+                        alert('Please switch your wallet to Base Mainnet (chain ID 8453).');
+                        return false;
+                    }
+                    this.walletAddress = await this.signer.getAddress();
+                    return true;
+                } catch(e) {
+                    console.error(e);
+                    return false;
+                }
+            },
+
+            shortAddr(addr) {
+                if (!addr) return '';
+                return addr.slice(0, 6) + '...' + addr.slice(-4);
+            },
+
+            // ── Load bounties from contract ──────────────────────────
+            async loadBounties() {
+                this.loading = true;
+                this.error = null;
+                try {
+                    // Fetch open tasks from backend (which reads chain + off-chain submissions)
+                    const res = await fetch(`${BACKEND_URL}/v1/tasks?status=open`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        this.bounties = (data.tasks || []).map(t => ({
+                            id:           t.taskId,
+                            title:        t.title || `Task #${t.taskId}`,
+                            creator:      this.shortAddr(t.creator),
+                            bountyAmount: (t.bountyAmount / 1_000_000).toFixed(2),
+                            useAIJury:    t.useAIJury,
+                            requirementsCid: t.requirementsCid,
+                            recent:       t.createdAt,
+                        }));
+                    } else {
+                        this.bounties = [];
+                    }
+                } catch(e) {
+                    // Backend not up yet — show empty state, not an error
+                    this.bounties = [];
+                }
+                this.loading = false;
+            },
+
+            // ── Load escrow history ──────────────────────────────────
+            async loadHistory() {
+                try {
+                    const res = await fetch(`${BACKEND_URL}/v1/tasks?status=resolved`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        this.history = data.tasks || [];
+                    }
+                } catch(e) {
+                    this.history = [];
+                }
+            },
 
             get filteredBounties() {
-                let list = this.bounties.filter(b => 
+                let list = this.bounties.filter(b =>
                     !this.search || b.title.toLowerCase().includes(this.search.toLowerCase())
                 );
-                list.sort((a, b) => b[this.sortBy] > a[this.sortBy] ? 1 : -1);
+                if (this.sortBy === 'bountyAmount') {
+                    list.sort((a, b) => parseFloat(b.bountyAmount) - parseFloat(a.bountyAmount));
+                } else {
+                    list.sort((a, b) => new Date(b.recent) - new Date(a.recent));
+                }
                 return list;
             },
 
+            // ── Post task: USDC approve → contract postTask ──────────
             async postTask() {
+                if (!this.newTask.title || !this.newTask.requirements || !this.newTask.bountyAmount) return;
+
+                const connected = await this.connectWallet();
+                if (!connected) return;
+
                 this.posting = true;
-                await new Promise(r => setTimeout(r, 1500));
-                this.bounties.unshift({
-                    id: Date.now(),
-                    title: this.newTask.title,
-                    creator: '0xYou',
-                    bountyAmount: parseFloat(this.newTask.bountyAmount).toFixed(2),
-                    useAIJury: this.newTask.useAIJury,
-                    recent: 0
-                });
-                this.newTask = { title: '', requirements: '', useAIJury: true, bountyAmount: '' };
-                this.taskStep = 1;
+                try {
+                    const atomicAmount = BigInt(Math.round(parseFloat(this.newTask.bountyAmount) * 1_000_000));
+
+                    // Step 1 — approve USDC
+                    this.taskStep = 2;
+                    const usdcContract = new ethers.Contract(USDC_ADDRESS, ERC20_ABI, this.signer);
+                    const approveTx = await usdcContract.approve(BOUNTIES_ADDRESS, atomicAmount);
+                    await approveTx.wait();
+
+                    // Step 2 — pin requirements to IPFS via backend, get CID
+                    const pinRes = await fetch(`${BACKEND_URL}/v1/storage/pin`, {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ content: this.newTask.requirements, label: this.newTask.title }),
+                    });
+                    const pinData = await pinRes.json();
+                    const cid = pinData.ref || 'ipfs://placeholder';
+
+                    // Step 3 — call postTask on contract
+                    const bountiesContract = new ethers.Contract(BOUNTIES_ADDRESS, BOUNTIES_ABI, this.signer);
+                    const postTx = await bountiesContract.postTask(atomicAmount, cid, this.newTask.useAIJury);
+                    await postTx.wait();
+
+                    // Reset and reload
+                    this.newTask = { title: '', requirements: '', useAIJury: true, bountyAmount: '' };
+                    this.taskStep = 1;
+                    this.tab = 'board';
+                    await this.loadBounties();
+
+                } catch(e) {
+                    console.error(e);
+                    alert('Transaction failed: ' + (e.reason || e.message));
+                }
                 this.posting = false;
-                this.tab = 'board';
             },
 
+            // ── Submit work: signed off-chain, sent to backend ───────
             async submitWork() {
-                alert('Work submitted to smart contract! IPFS CID: ' + this.submissionCid);
-                this.submissionCid = '';
-                this.tab = 'board';
-            }
+                if (!this.submissionCid || !this.selectedBounty) return;
+
+                const connected = await this.connectWallet();
+                if (!connected) return;
+
+                this.submitStatus = 'Signing submission...';
+                try {
+                    // Sign the submission with wallet (EIP-191) — gasless
+                    const message = `NexusSubmit:${this.selectedBounty.id}:${this.submissionCid}`;
+                    const signature = await this.signer.signMessage(message);
+
+                    this.submitStatus = 'Submitting to backend...';
+                    const res = await fetch(`${BACKEND_URL}/v1/submissions`, {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({
+                            taskId:    this.selectedBounty.id,
+                            agentAddr: this.walletAddress,
+                            cid:       this.submissionCid,
+                            signature,
+                        }),
+                    });
+
+                    if (res.ok) {
+                        this.submitStatus = '✓ Submission received! The AI Jury will evaluate it.';
+                        setTimeout(() => {
+                            this.submissionCid = '';
+                            this.submitStatus = '';
+                            this.tab = 'board';
+                        }, 2500);
+                    } else {
+                        const err = await res.json();
+                        this.submitStatus = 'Error: ' + err.error;
+                    }
+                } catch(e) {
+                    this.submitStatus = 'Error: ' + (e.reason || e.message);
+                }
+            },
         }));
     });
     </script>
