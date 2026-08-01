@@ -7,7 +7,15 @@ const BOUNTIES_ABI = [
 ];
 const ERC20_ABI = ['function approve(address spender, uint256 amount) external returns (bool)'];
 
-document.addEventListener('alpine:init', () => {
+// Wait for ethers to be available before Alpine initializes
+function waitForEthers(cb, tries = 0) {
+    if (typeof window.ethers !== 'undefined') { cb(); return; }
+    if (tries > 20) { console.error('ethers.js failed to load'); cb(); return; }
+    setTimeout(() => waitForEthers(cb, tries + 1), 100);
+}
+
+waitForEthers(() => {
+    document.addEventListener('alpine:init', () => {
     Alpine.data('app', () => ({
         tab: 'board',
         loading: false,
@@ -62,17 +70,13 @@ document.addEventListener('alpine:init', () => {
         async loadBounties() {
             this.loading = true;
             try {
-                const params = new URLSearchParams({ status: 'open', limit: 50 });
-                const res = await fetch(`${API}/v1/tasks?${params}`);
+                const res = await fetch(`${API}/v1/tasks?status=open&limit=50`);
                 if (res.ok) {
-                    const { tasks = [] } = await res.json();
-                    this.bounties = tasks;
-                } else {
-                    this.bounties = [];
-                }
-            } catch {
-                this.bounties = [];
-            }
+                    const data = await res.json();
+                    // handle both {tasks:[]} and direct array
+                    this.bounties = Array.isArray(data) ? data : (data.tasks || []);
+                } else { this.bounties = []; }
+            } catch { this.bounties = []; }
             this.filterBounties();
             this.loading = false;
         },
@@ -94,7 +98,10 @@ document.addEventListener('alpine:init', () => {
         async loadHistory() {
             try {
                 const res = await fetch(`${API}/v1/tasks?status=resolved&limit=50`);
-                this.history = res.ok ? (await res.json()).tasks || [] : [];
+                if (res.ok) {
+                    const data = await res.json();
+                    this.history = Array.isArray(data) ? data : (data.tasks || []);
+                } else { this.history = []; }
             } catch { this.history = []; }
         },
 
@@ -187,4 +194,5 @@ document.addEventListener('alpine:init', () => {
             this.submitting = false;
         },
     }));
-});
+}); // alpine:init
+}); // waitForEthers
