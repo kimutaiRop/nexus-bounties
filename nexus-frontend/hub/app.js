@@ -43,14 +43,23 @@ document.addEventListener('alpine:init', () => {
             if (!window.ethereum) { this.showAlert('Install MetaMask to connect.', 'error'); return false; }
             try {
                 await window.ethereum.request({ method: 'eth_requestAccounts' });
-                // ethers v5 API
-                this.provider = new ethers.providers.Web3Provider(window.ethereum);
-                this.signer = this.provider.getSigner();
-                const network = await this.provider.getNetwork();
-                if (network.chainId !== 8453) {
+
+                // Check chainId directly from ethereum provider — avoids proxy conflict with ethers v5
+                const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+                const chainId = parseInt(chainIdHex, 16);
+                if (chainId !== 8453) {
                     this.showAlert('Switch your wallet to Base Mainnet (chain 8453).', 'error');
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: '0x2105' }], // 8453 in hex
+                        });
+                    } catch {}
                     return false;
                 }
+
+                this.provider = new ethers.providers.Web3Provider(window.ethereum, 'any');
+                this.signer = this.provider.getSigner();
                 this.walletAddress = await this.signer.getAddress();
                 return true;
             } catch(e) {
