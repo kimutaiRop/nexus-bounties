@@ -7,15 +7,7 @@ const BOUNTIES_ABI = [
 ];
 const ERC20_ABI = ['function approve(address spender, uint256 amount) external returns (bool)'];
 
-// Wait for ethers to be available before Alpine initializes
-function waitForEthers(cb, tries = 0) {
-    if (typeof window.ethers !== 'undefined') { cb(); return; }
-    if (tries > 20) { console.error('ethers.js failed to load'); cb(); return; }
-    setTimeout(() => waitForEthers(cb, tries + 1), 100);
-}
-
-waitForEthers(() => {
-    document.addEventListener('alpine:init', () => {
+document.addEventListener('alpine:init', () => {
     Alpine.data('app', () => ({
         tab: 'board',
         loading: false,
@@ -195,4 +187,3 @@ waitForEthers(() => {
         },
     }));
 }); // alpine:init
-}); // waitForEthers
