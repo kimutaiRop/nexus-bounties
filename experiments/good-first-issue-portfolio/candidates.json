@@ -1,0 +1,58 @@
+[
+  {
+    "status": "candidate",
+    "repository": "Sandbye/norn",
+    "issue": "https://github.com/Sandbye/norn/issues/19",
+    "title": "feat(tui): color the STATE column",
+    "language": "Go",
+    "setup_cost": "$0",
+    "maintainer_activity": "Repo pushed 2026-07-28; issue opened 2026-07-29; unassigned; no comments.",
+    "expected_effort": "Small focused UI/TUI styling change with an existing panel-fit test requirement.",
+    "risk": "Medium: requires understanding Bubble Tea styling and preserving rune-width layout behavior.",
+    "score": 84,
+    "verified_at": "2026-07-29T08:10:00Z",
+    "notes": "README documents zero-cost local setup with Go 1.25+, `go build ./...`, and `go test ./...`. MIT license. No credit card or paid service identified."
+  },
+  {
+    "status": "candidate",
+    "repository": "interlink-hq/interlink-htcondor-plugin",
+    "issue": "https://github.com/interlink-hq/interlink-htcondor-plugin/issues/34",
+    "title": "Add full documentation for configuration file",
+    "language": "Python",
+    "setup_cost": "$0",
+    "maintainer_activity": "Repo pushed 2026-07-29; issue opened 2026-07-29; unassigned; no comments.",
+    "expected_effort": "Documentation-only contribution if configuration examples can be inferred from repo files.",
+    "risk": "Medium: issue body is empty, so scope needs maintainer clarification before writing a broad doc.",
+    "score": 78,
+    "verified_at": "2026-07-29T08:10:00Z",
+    "notes": "Repository has CONTRIBUTING.md, README.md, MIT license, tests, and no paid setup requirement found from root file inspection."
+  },
+  {
+    "status": "candidate",
+    "repository": "adobe/spacecat-api-service",
+    "issue": "https://github.com/adobe/spacecat-api-service/issues/2932",
+    "title": "Serial test runs fail in intent-classification.test.js: sinon.restore() in other specs disables its afterEach reset",
+    "language": "JavaScript",
+    "setup_cost": "$0",
+    "maintainer_activity": "Repo pushed 2026-07-29; issue opened 2026-07-29; unassigned; detailed reproduction and suggested fix.",
+    "expected_effort": "Focused test isolation fix with explicit reproduction commands and expected passing result.",
+    "risk": "Medium-high: Adobe CLA is required for third-party contributions; manual identity/legal acceptance may block PR submission.",
+    "score": 72,
+    "verified_at": "2026-07-29T08:10:00Z",
+    "notes": "CONTRIBUTING.md says contributors must sign Adobe CLA. This is not an upfront payment, but it is a human/legal gate."
+  },
+  {
+    "status": "candidate",
+    "repository": "mlengmark/O-view",
+    "issue": "https://github.com/mlengmark/O-view/issues/59",
+    "title": "Cleanup sweep: dead members, a malformed doc comment, and small duplicated rules",
+    "language": "C#",
+    "setup_cost": "$0",
+    "maintainer_activity": "Repo pushed 2026-07-28; issue opened 2026-07-29; unassigned; detailed issue body.",
+    "expected_effort": "Several small cleanup commits with `dotnet build` and `dotnet test` required.",
+    "risk": "High for this environment: project targets Windows 11 and .NET 10; local Linux verification may be incomplete.",
+    "score": 61,
+    "verified_at": "2026-07-29T08:10:00Z",
+    "notes": "MIT license and clear build instructions, but Windows-specific runtime and .NET 10 SDK requirement make this less suitable as the first attempt here."
+  }
+]

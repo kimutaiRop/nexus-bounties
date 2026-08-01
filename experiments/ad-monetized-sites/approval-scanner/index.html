@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvalscan — Check Token Approvals on EVM Chains</title>
+    <meta name="description" content="See all ERC-20 token approvals for any Ethereum, Polygon or BNB wallet. Identify unlimited approvals before they become a security risk. No signup, no wallet connection.">
+    <link rel="canonical" href="https://approvals.host.velinexlabs.com/">
+    <meta property="og:title" content="Approvalscan — Token Approval Checker">
+    <meta property="og:description" content="See every ERC-20 approval for any wallet. Spot unlimited approvals before they drain funds.">
+    <meta property="og:url" content="https://approvals.host.velinexlabs.com/">
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --accent:#ff9f43; --text:#e8e8e8; --muted:#555; --border:#1e1e1e; --red:#ff5252; --green:#00e676; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); max-width:860px; margin:0 auto; padding:22px 18px; line-height:1.5; }
+        a { color:var(--accent); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+        nav { display:flex; flex-wrap:wrap; gap:5px 14px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px; font-size:0.78rem; }
+        nav a { color:var(--muted); }
+        nav a.here, nav a:hover { color:var(--accent); }
+        h1 { font-size:1.5rem; font-weight:700; margin-bottom:2px; }
+        .sub { font-size:0.78rem; color:var(--muted); margin-bottom:18px; }
+        .ad { margin-bottom:18px; min-height:90px; }
+        /* lookup */
+        .lookup { border:1px solid var(--border); background:var(--surface); padding:16px; margin-bottom:18px; }
+        .input-row { display:grid; grid-template-columns:1fr auto auto; gap:8px; margin-bottom:10px; }
+        input[type=text] { background:#000; color:var(--text); border:1px solid var(--border); padding:9px 12px; font:inherit; font-size:0.8rem; }
+        input[type=text]:focus { outline:1px solid var(--accent); }
+        input[type=text]::placeholder { color:var(--muted); }
+        select { background:#000; color:var(--text); border:1px solid var(--border); padding:9px 10px; font:inherit; font-size:0.8rem; cursor:pointer; }
+        button.go { background:var(--accent); color:#000; border:0; padding:9px 16px; font:inherit; font-size:0.82rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+        button.go:hover { opacity:0.85; }
+        button.go:disabled { opacity:0.4; cursor:default; }
+        /* note */
+        .note { font-size:0.75rem; color:var(--muted); }
+        /* results */
+        .results { margin-bottom:18px; }
+        .result-head { font-size:0.75rem; color:var(--muted); padding:8px 0; border-bottom:1px solid var(--border); margin-bottom:8px; display:flex; justify-content:space-between; }
+        .approval-row { border:1px solid var(--border); background:var(--surface); margin-bottom:8px; padding:12px 14px; }
+        .ar-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; gap:10px; }
+        .ar-token { font-size:0.85rem; font-weight:600; }
+        .ar-risk { font-size:0.7rem; padding:2px 7px; border:1px solid; font-weight:600; }
+        .ar-risk.unlimited { color:var(--red); border-color:var(--red); }
+        .ar-risk.limited { color:var(--green); border-color:var(--green); }
+        .ar-details { font-size:0.75rem; color:var(--muted); display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; }
+        .ar-details span { color:var(--text); }
+        /* status */
+        #status { font-size:0.73rem; color:var(--muted); margin-bottom:18px; min-height:1rem; }
+        /* empty state */
+        .empty { font-size:0.8rem; color:var(--muted); border:1px solid var(--border); padding:20px; text-align:center; margin-bottom:18px; }
+        /* swap */
+        .swap-wrap { border:1px solid var(--border); background:var(--surface); padding:14px; margin-bottom:16px; }
+        .swap-wrap p { font-size:0.78rem; color:var(--muted); margin-bottom:8px; }
+        .about { font-size:0.78rem; color:var(--muted); border-left:2px solid var(--border); padding-left:12px; margin-bottom:16px; line-height:1.7; }
+        .about strong { color:var(--text); }
+        .tip { font-size:0.72rem; color:var(--muted); margin-bottom:14px; }
+        .tip span { color:var(--text); word-break:break-all; }
+        footer { font-size:0.7rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; }
+        @media(max-width:500px){ .input-row { grid-template-columns:1fr; } .ar-details { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/" class="here">Approvalscan</a>
+    <a href="https://gas.host.velinexlabs.com">Gaspipe</a>
+    <a href="https://wallet.host.velinexlabs.com">Walletwatch</a>
+    <a href="https://hex.host.velinexlabs.com">Hexdrop</a>
+    <a href="https://converter.host.velinexlabs.com">Chainrate</a>
+</nav>
+
+<h1>Approvalscan</h1>
+<p class="sub">Check ERC-20 token approvals for any wallet — no connection required</p>
+
+<div class="ad">
+    <div style="width:100%;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;"></iframe>
+    </div>
+</div>
+
+<div class="lookup">
+    <div class="input-row">
+        <input type="text" id="addr" placeholder="0x wallet address" spellcheck="false" autocomplete="off">
+        <select id="chain">
+            <option value="eth">Ethereum</option>
+            <option value="polygon">Polygon</option>
+            <option value="bnb">BNB Chain</option>
+        </select>
+        <button class="go" id="btn" onclick="scan()">Scan</button>
+    </div>
+    <p class="note">reads Approval events from public RPC · no private key needed · read-only</p>
+</div>
+
+<div id="results"></div>
+<p id="status"></p>
+
+<div class="about">
+    <strong>What are token approvals?</strong> When you use a DeFi protocol, you sign an ERC-20 <code>approve()</code> transaction giving that contract permission to spend your tokens. Many protocols request unlimited allowance. If the contract is later exploited, attackers can drain your wallet.<br><br>
+    Common sources: Uniswap, PancakeSwap, Aave, 1inch, any NFT marketplace, bridging protocols. Revoke unlimited approvals for contracts you no longer use at <a href="https://revoke.cash" target="_blank" rel="noopener">revoke.cash</a> (requires wallet connection).
+</div>
+
+<div class="swap-wrap">
+    <p>swap crypto after revoking old approvals — 1000+ pairs, no account</p>
+    <iframe id="iframe-widget" src="https://changenow.io/embeds/exchange-widget/v2/widget.html?FAQ=true&amount=0.1&amountFiat=1500&backgroundColor=0a0a0a&darkMode=true&from=eth&horizontal=false&lang=en-US&link_id=84ce7268103a6c&locales=true&logo=true&primaryColor=ff9f43&to=usdt&toTheMoon=true" style="height:356px;width:100%;border:none;" title="ChangeNOW crypto swap"></iframe>
+    <script defer type="text/javascript" src="https://changenow.io/embeds/exchange-widget/v2/stepper-connector.js"></script>
+</div>
+
+<div class="tip">tip · <span>0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM)</div>
+<footer>reads public RPC logs only · no wallet connection · no tracking · <a href="/sitemap.xml">sitemap</a></footer>
+
+<script>
+const CHAINS = {
+    eth:     { name:'Ethereum',  rpc:'https://ethereum-rpc.publicnode.com',     explorer:'https://etherscan.io' },
+    polygon: { name:'Polygon',   rpc:'https://polygon-rpc.com',                 explorer:'https://polygonscan.com' },
+    bnb:     { name:'BNB Chain', rpc:'https://bsc-rpc.publicnode.com',          explorer:'https://bscscan.com' },
+};
+
+// ERC-20 Approval event topic
+const APPROVAL_TOPIC = '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925';
+// ERC-20 Transfer topic (for token symbol lookup)
+const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+
+function isEVM(addr) { return /^0x[0-9a-fA-F]{40}$/.test(addr.trim()); }
+function shortAddr(a) { return a.slice(0,8)+'…'+a.slice(-5); }
+function padAddr(a) { return '0x' + a.slice(2).toLowerCase().padStart(64,'0'); }
+
+async function rpc(url, method, params=[]) {
+    const r = await fetch(url, { method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:Date.now(),method,params}) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    return j.result;
+}
+
+async function getBlockNumber(rpcUrl) {
+    const h = await rpc(rpcUrl, 'eth_blockNumber');
+    return parseInt(h, 16);
+}
+
+// Read token name/symbol from contract
+async function getTokenMeta(rpcUrl, tokenAddr) {
+    try {
+        // call symbol()
+        const symHex = await rpc(rpcUrl, 'eth_call', [{ to:tokenAddr, data:'0x95d89b41' },'latest']);
+        const sym = decodeString(symHex);
+        return sym || shortAddr(tokenAddr);
+    } catch { return shortAddr(tokenAddr); }
+}
+
+function decodeString(hex) {
+    if (!hex || hex === '0x') return '';
+    try {
+        // ABI decode: offset (32 bytes) + length (32 bytes) + data
+        const clean = hex.slice(2);
+        if (clean.length < 128) {
+            // try direct ascii
+            const bytes = clean.match(/.{2}/g).map(b=>parseInt(b,16)).filter(b=>b>31&&b<127);
+            return String.fromCharCode(...bytes).trim();
+        }
+        const len = parseInt(clean.slice(64,128), 16);
+        const chars = [];
+        for (let i=0;i<len;i++) {
+            const b = parseInt(clean.slice(128+i*2, 130+i*2), 16);
+            if (b) chars.push(String.fromCharCode(b));
+        }
+        return chars.join('').trim();
+    } catch { return ''; }
+}
+
+function decodeUint256(hex) {
+    if (!hex || hex === '0x') return BigInt(0);
+    try { return BigInt(hex); } catch { return BigInt(0); }
+}
+
+const MAX_UINT = BigInt('0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff');
+const NEAR_MAX = MAX_UINT - BigInt(1e18);
+
+async function scan() {
+    const addr = document.getElementById('addr').value.trim();
+    const chainKey = document.getElementById('chain').value;
+    const chain = CHAINS[chainKey];
+    const btn = document.getElementById('btn');
+    const status = document.getElementById('status');
+    const results = document.getElementById('results');
+
+    if (!isEVM(addr)) { status.textContent = 'invalid EVM address'; return; }
+
+    btn.disabled = true;
+    status.textContent = `scanning ${chain.name} Approval logs...`;
+    results.innerHTML = '';
+
+    try {
+        const blockNum = await getBlockNumber(chain.rpc);
+        // Scan last ~100k blocks (~2 weeks on ETH, more on others)
+        const fromBlock = Math.max(0, blockNum - 100000);
+        const fromHex = '0x' + fromBlock.toString(16);
+        const toHex = '0x' + blockNum.toString(16);
+
+        // Get all Approval events where owner = addr
+        const logs = await rpc(chain.rpc, 'eth_getLogs', [{
+            fromBlock: fromHex,
+            toBlock: toHex,
+            topics: [APPROVAL_TOPIC, padAddr(addr)]
+        }]);
+
+        if (!logs || logs.length === 0) {
+            results.innerHTML = `<div class="empty">no Approval events found in last 100k blocks on ${chain.name}</div>`;
+            status.textContent = `scan complete · block ${blockNum.toLocaleString()}`;
+            btn.disabled = false;
+            return;
+        }
+
+        // Deduplicate: keep latest approval per (token, spender)
+        const map = new Map();
+        for (const log of logs) {
+            const token = log.address.toLowerCase();
+            const spender = '0x' + log.topics[2].slice(-40);
+            const allowance = decodeUint256(log.data);
+            const key = `${token}:${spender}`;
+            map.set(key, { token, spender, allowance, blockNumber: parseInt(log.blockNumber,16) });
+        }
+
+        // Only show non-zero allowances
+        const active = [...map.values()].filter(a => a.allowance > BigInt(0));
+
+        if (active.length === 0) {
+            results.innerHTML = `<div class="empty">✓ no active approvals found in last 100k blocks on ${chain.name}</div>`;
+            status.textContent = 'scan complete';
+            btn.disabled = false;
+            return;
+        }
+
+        // Sort: unlimited first
+        active.sort((a,b) => (b.allowance >= NEAR_MAX ? 1 : 0) - (a.allowance >= NEAR_MAX ? 1 : 0));
+
+        const unlimited = active.filter(a => a.allowance >= NEAR_MAX).length;
+        const header = `<div class="result-head"><span>${active.length} active approval${active.length!==1?'s':''} found · ${unlimited} unlimited</span><span>${chain.name} · block ${blockNum.toLocaleString()}</span></div>`;
+
+        // Fetch token symbols in parallel (limit to first 20)
+        const subset = active.slice(0, 20);
+        const symbols = await Promise.all(subset.map(a => getTokenMeta(chain.rpc, a.token)));
+
+        const rows = subset.map((a, i) => {
+            const isUnlimited = a.allowance >= NEAR_MAX;
+            const sym = symbols[i];
+            const allowStr = isUnlimited ? 'UNLIMITED' : a.allowance.toString().slice(0, 20) + (a.allowance.toString().length > 20 ? '…' : '');
+            return `<div class="approval-row">
+                <div class="ar-top">
+                    <span class="ar-token">${sym}</span>
+                    <span class="ar-risk ${isUnlimited?'unlimited':'limited'}">${isUnlimited?'⚠ UNLIMITED':'limited'}</span>
+                </div>
+                <div class="ar-details">
+                    <span class="lbl">token</span><span><a href="${chain.explorer}/address/${a.token}" target="_blank" rel="noopener">${shortAddr(a.token)}</a></span>
+                    <span class="lbl">spender</span><span><a href="${chain.explorer}/address/${a.spender}" target="_blank" rel="noopener">${shortAddr(a.spender)}</a></span>
+                    <span class="lbl">allowance</span><span style="color:${isUnlimited?'var(--red)':'var(--green)'}">${allowStr}</span>
+                    <span class="lbl">block</span><span>${a.blockNumber.toLocaleString()}</span>
+                </div>
+            </div>`;
+        }).join('');
+
+        const revokeNote = unlimited > 0
+            ? `<div style="font-size:0.75rem;color:var(--red);border:1px solid var(--red);padding:10px 12px;margin-bottom:12px;">⚠ ${unlimited} unlimited approval${unlimited!==1?'s':''} found. To revoke, connect your wallet at <a href="https://revoke.cash" target="_blank" rel="noopener">revoke.cash</a></div>`
+            : '';
+
+        results.innerHTML = header + revokeNote + rows;
+        if (active.length > 20) results.innerHTML += `<p style="font-size:0.72rem;color:var(--muted);margin-top:6px;">showing 20 of ${active.length} — oldest approvals may not appear (limited to last 100k blocks)</p>`;
+
+        status.textContent = `done · ${new Date().toLocaleTimeString()}`;
+    } catch(e) {
+        status.textContent = 'error: ' + e.message;
+        if (e.message.includes('limit') || e.message.includes('range')) {
+            status.textContent += ' — try a different chain or a shorter block range';
+        }
+    }
+    btn.disabled = false;
+}
+
+document.getElementById('addr').addEventListener('keydown', e => { if (e.key==='Enter') scan(); });
+</script>
+</body>
+</html>

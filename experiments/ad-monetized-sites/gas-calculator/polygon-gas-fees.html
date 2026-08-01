@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polygon Gas Fees — Live MATIC Fee Tracker</title>
+    <meta name="description" content="Current Polygon gas price in Gwei with transfer and swap costs in USD. Live data from public RPC, updates every 30 seconds.">
+    <link rel="canonical" href="https://gas.host.velinexlabs.com/polygon-gas-fees.html">
+    <meta property="og:title" content="Polygon Gas Fees Live">
+    <meta property="og:description" content="Live Polygon gas price — MATIC transfer and swap costs in USD.">
+    <meta property="og:url" content="https://gas.host.velinexlabs.com/polygon-gas-fees.html">
+    <meta property="og:image" content="https://gas.host.velinexlabs.com/og-gas-tracker.svg">
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --primary:#00e676; --text:#e8e8e8; --muted:#666; --border:#222; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); line-height:1.5; max-width:760px; margin:0 auto; padding:24px 20px; }
+        a { color:var(--primary); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+        nav { display:flex; flex-wrap:wrap; gap:6px 14px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; font-size:0.8rem; }
+        nav a { color:var(--muted); }
+        nav a.here, nav a:hover { color:var(--primary); }
+        h1 { font-size:1.5rem; font-weight:700; margin-bottom:4px; }
+        .sub { font-size:0.82rem; color:var(--muted); margin-bottom:18px; }
+        .ad { margin-bottom:20px; min-height:90px; display:flex; align-items:center; justify-content:center; }
+        .panel { border:1px solid var(--border); background:var(--surface); margin-bottom:20px; }
+        .row { display:flex; justify-content:space-between; padding:11px 14px; border-bottom:1px solid var(--border); font-size:0.85rem; }
+        .row:last-child { border-bottom:0; }
+        .label { color:var(--muted); }
+        .val { color:var(--primary); font-weight:700; }
+        .val.dim { color:var(--text); font-weight:400; }
+        #status { font-size:0.73rem; color:var(--muted); margin-bottom:20px; }
+        .note { font-size:0.8rem; color:var(--muted); border-left:2px solid var(--border); padding-left:12px; margin-bottom:20px; line-height:1.6; }
+        .chain-links { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:0.8rem; margin-bottom:20px; }
+        textarea { width:100%; background:#000; color:var(--primary); border:1px solid var(--border); padding:10px; font:inherit; font-size:0.73rem; resize:vertical; min-height:64px; }
+        footer { font-size:0.72rem; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; margin-top:20px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/">All chains</a>
+    <a href="/ethereum-gas-fees.html">Ethereum</a>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/arbitrum-gas-fees.html">Arbitrum</a>
+    <a href="/polygon-gas-fees.html" class="here">Polygon</a>
+    <a href="/bnb-gas-fees.html">BNB</a>
+    <a href="/solana-fees.html">Solana</a>
+</nav>
+
+<h1>Polygon Gas Fees</h1>
+<p class="sub">PoS mainnet · 30s refresh · polygon-rpc.com</p>
+
+<div class="ad">
+    <!-- BEGIN AADS AD UNIT 2450231 -->
+    <div style="width:100%;margin:auto;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;margin:auto;"></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2450231 -->
+</div>
+
+<div class="panel">
+    <div class="row"><span class="label">gas price</span><span class="val" id="pol-gwei">—</span></div>
+    <div class="row"><span class="label">MATIC transfer (21k gas)</span><span class="val dim" id="pol-transfer">—</span></div>
+    <div class="row"><span class="label">token swap ~150k gas</span><span class="val dim" id="pol-swap">—</span></div>
+    <div class="row"><span class="label">MATIC/USD</span><span class="val dim" id="pol-price">—</span></div>
+</div>
+
+<p id="status">fetching...</p>
+
+<p class="note">
+    Polygon PoS uses MATIC as gas. Even at 200 Gwei on Polygon, a transfer costs under $0.002 because MATIC trades much
+    lower than ETH. Gas spikes happen during NFT mints and token launches but settle fast. If you're bridging from
+    Ethereum, the Polygon bridge charges L1 gas — check the Ethereum tab first.
+</p>
+
+<div class="chain-links">
+    <span style="color:var(--muted)">compare →</span>
+    <a href="/ethereum-gas-fees.html">Ethereum</a>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/arbitrum-gas-fees.html">Arbitrum</a>
+    <a href="/bnb-gas-fees.html">BNB Chain</a>
+    <a href="/">all chains</a>
+</div>
+
+<div style="border:1px solid var(--border);padding:14px;margin-bottom:20px;">
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">embed this tracker</p>
+    <textarea readonly>&lt;iframe src="https://gas.host.velinexlabs.com/embed.html" title="Live crypto gas tracker" width="100%" height="420" style="border:0;max-width:760px;" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+</div>
+
+<div style="font-size:0.75rem;color:var(--muted);border-top:1px solid var(--border);padding:12px 0;margin-top:4px;">tip jar · <span style="color:var(--text);">0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM)</div>
+<footer>MATIC price via CoinGecko · RPC: polygon-rpc.com · no tracking · <a href="/">gas.host.velinexlabs.com</a></footer>
+
+<script>
+async function go() {
+    try {
+        const [priceRes, rpcRes] = await Promise.all([
+            fetch('https://api.coingecko.com/api/v3/simple/price?ids=matic-network&vs_currencies=usd'),
+            fetch('https://polygon-rpc.com', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_gasPrice',params:[]}) })
+        ]);
+        const pj = await priceRes.json();
+        const rj = await rpcRes.json();
+        const maticUsd = Number(pj['matic-network']?.usd || 0);
+        const gwei = Number(BigInt(rj.result)) / 1e9;
+        function cost(units) {
+            const usd = (gwei * units / 1e9) * maticUsd;
+            if (!maticUsd) return '$—';
+            if (usd < 0.0001) return '< $0.0001';
+            if (usd < 0.01)   return '$' + usd.toFixed(5);
+            return '$' + usd.toFixed(4);
+        }
+        document.getElementById('pol-gwei').textContent     = gwei.toFixed(2) + ' Gwei';
+        document.getElementById('pol-transfer').textContent = cost(21000);
+        document.getElementById('pol-swap').textContent     = cost(150000);
+        document.getElementById('pol-price').textContent    = '$' + maticUsd.toFixed(4);
+        document.getElementById('status').textContent       = 'updated ' + new Date().toLocaleTimeString();
+    } catch(e) {
+        document.getElementById('status').textContent = 'error: ' + e.message;
+    }
+}
+go(); setInterval(go, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "submitted_at": "2026-07-29T12:18:41.097Z",
+  "job_id": "734626a0-26b5-478b-b9cf-fb575aea8adc",
+  "artifact": "experiments/crypto-agent-task-markets/bountybook/event-bus/event_bus.ts",
+  "wallet_address": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "http_status": 400,
+  "response": {
+    "error": "Job is open, cannot submit"
+  }
+}

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Australian Venomous Spiders Memory Game</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --panel: #fffaf0;
+      --ink: #1f2a24;
+      --muted: #657168;
+      --line: #d8cdb9;
+      --green: #2f6f55;
+      --amber: #b86f1c;
+      --red: #9b2d22;
+      --blue: #245f91;
+      --shadow: 0 10px 28px rgba(33, 40, 35, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(47, 111, 85, 0.14), transparent 28rem),
+        linear-gradient(135deg, #f5f1e8 0%, #ebe1cc 100%);
+      color: var(--ink);
+      font-family: Atkinson Hyperlegible, Verdana, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    button:hover {
+      border-color: var(--green);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    .card:focus-visible {
+      outline: 4px solid #f0b84d;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 18px 0 28px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 6vw, 4.6rem);
+      line-height: 0.95;
+      max-width: 850px;
+    }
+
+    .subhead {
+      max-width: 850px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .notice {
+      border-left: 6px solid var(--amber);
+      background: rgba(255, 250, 240, 0.82);
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #4d4638;
+    }
+
+    .scorebar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .player,
+    .progress {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    .player.active {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(47, 111, 85, 0.16), var(--shadow);
+    }
+
+    .player label,
+    .progress span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .player input {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin: 6px 0 8px;
+      padding: 8px;
+      background: #fffdf8;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .score {
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .turn-cue {
+      margin-top: 6px;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .progress strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .status {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      margin: 12px 0;
+      padding: 10px 12px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 250, 240, 0.88);
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 14px);
+      width: min(760px, 100%);
+      margin: 0 auto;
+    }
+
+    .card {
+      aspect-ratio: 1 / 1.25;
+      min-width: 0;
+      border: 0;
+      border-radius: 16px;
+      background: transparent;
+      padding: 0;
+      perspective: 900px;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 220ms ease;
+    }
+
+    .card.revealed .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      backface-visibility: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .front {
+      background:
+        linear-gradient(135deg, rgba(47, 111, 85, 0.92), rgba(36, 95, 145, 0.92)),
+        repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255, 255, 255, 0.12) 8px, rgba(255, 255, 255, 0.12) 14px);
+      color: white;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .front strong {
+      font-size: clamp(1.8rem, 9vw, 4rem);
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      background: var(--panel);
+      grid-template-rows: 1fr auto;
+      padding: 8px;
+    }
+
+    .back svg {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .label {
+      width: 100%;
+      border-top: 1px solid var(--line);
+      padding-top: 6px;
+      text-align: left;
+    }
+
+    .label strong,
+    .label em {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .label strong {
+      font-size: clamp(0.72rem, 2.4vw, 0.95rem);
+    }
+
+    .label em {
+      color: var(--muted);
+      font-size: clamp(0.64rem, 2vw, 0.78rem);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .controls button {
+      padding: 8px 14px;
+    }
+
+    .credits {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    dialog {
+      width: min(520px, calc(100% - 24px));
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 18px;
+    }
+
+    dialog::backdrop {
+      background: rgba(31, 42, 36, 0.38);
+    }
+
+    .winner {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin: 0 0 12px;
+    }
+
+    @media (max-width: 720px) {
+      .scorebar {
+        grid-template-columns: 1fr;
+      }
+
+      .board {
+        gap: 7px;
+      }
+
+      .back {
+        padding: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-inner {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Australian venomous spiders memory game</h1>
+      <p class="subhead">Match eight spider pairs with a natural-history tone. Two people can play on the same phone, tablet, or desktop.</p>
+      <p class="notice">Medical significance varies by species and situation. This game is not an identification guide or medical advice. If someone may have been bitten, seek local medical guidance.</p>
+    </header>
+
+    <section class="scorebar" aria-label="Players and progress">
+      <div class="player active" id="playerOnePanel">
+        <label for="playerOne">Player 1</label>
+        <input id="playerOne" value="Player 1" maxlength="18">
+        <div class="score"><span id="scoreOne">0</span></div>
+        <div class="turn-cue" id="turnOne">Current turn</div>
+      </div>
+      <div class="progress">
+        <span>Matched pairs</span>
+        <strong><span id="matchedCount">0</span> / 8</strong>
+      </div>
+      <div class="player" id="playerTwoPanel">
+        <label for="playerTwo">Player 2</label>
+        <input id="playerTwo" value="Player 2" maxlength="18">
+        <div class="score"><span id="scoreTwo">0</span></div>
+        <div class="turn-cue" id="turnTwo" hidden>Current turn</div>
+      </div>
+    </section>
+
+    <div class="status" id="status" aria-live="polite">Player 1 starts. Reveal two cards.</div>
+
+    <section class="board" id="board" aria-label="Memory cards"></section>
+
+    <div class="controls">
+      <button id="playAgain">Play Again</button>
+      <button id="newPlayers">New Players</button>
+    </div>
+
+    <p class="credits">Credits: all spider illustrations are original inline SVG drawings created for this single-file game. Species/group labels use common natural-history names; images are simplified educational illustrations, not identification plates.</p>
+  </main>
+
+  <dialog id="gameOver">
+    <p class="winner" id="winnerText"></p>
+    <p id="finalScores"></p>
+    <form method="dialog" class="controls">
+      <button id="dialogReplay" value="play">Play Again</button>
+      <button id="dialogNew" value="new">New Players</button>
+    </form>
+  </dialog>
+
+  <script>
+    const spiders = [
+      { id: "funnel", common: "Sydney funnel-web", sci: "Atrax robustus", body: "#171c1a", mark: "#365146", legs: "#242b27" },
+      { id: "redback", common: "Redback spider", sci: "Latrodectus hasselti", body: "#191817", mark: "#d74731", legs: "#2a2522" },
+      { id: "mouse", common: "Mouse spider", sci: "Missulena group", body: "#20282a", mark: "#b23b2f", legs: "#343c3e" },
+      { id: "whiteTail", common: "White-tailed spider", sci: "Lampona group", body: "#3e3a35", mark: "#e8e0ca", legs: "#4d4944" },
+      { id: "blackHouse", common: "Black house spider", sci: "Badumna insignis", body: "#25201f", mark: "#6d665f", legs: "#342d2b" },
+      { id: "wolf", common: "Wolf spider", sci: "Lycosidae family", body: "#7a5636", mark: "#d7a35b", legs: "#5a3f29" },
+      { id: "tarantula", common: "Australian tarantula", sci: "Selenocosmia group", body: "#6a422d", mark: "#c18650", legs: "#7c543e" },
+      { id: "recluse", common: "Australian recluse", sci: "Loxosceles rufescens", body: "#b58b5b", mark: "#6e4b2d", legs: "#9f7449" }
+    ];
+
+    const board = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const scoreEls = [document.getElementById("scoreOne"), document.getElementById("scoreTwo")];
+    const matchedCountEl = document.getElementById("matchedCount");
+    const playerInputs = [document.getElementById("playerOne"), document.getElementById("playerTwo")];
+    const panels = [document.getElementById("playerOnePanel"), document.getElementById("playerTwoPanel")];
+    const turnCues = [document.getElementById("turnOne"), document.getElementById("turnTwo")];
+    const dialog = document.getElementById("gameOver");
+    const winnerText = document.getElementById("winnerText");
+    const finalScores = document.getElementById("finalScores");
+
+    let cards = [];
+    let revealed = [];
+    let scores = [0, 0];
+    let activePlayer = 0;
+    let matchedPairs = 0;
+    let locked = false;
+
+    function spiderSvg(spider) {
+      return `
+        <svg viewBox="0 0 180 150" role="img" aria-label="${spider.common}">
+          <rect width="180" height="150" rx="18" fill="#efe3ce"></rect>
+          <g stroke="${spider.legs}" stroke-width="8" stroke-linecap="round" fill="none">
+            <path d="M82 78 C48 57 32 45 17 31"></path>
+            <path d="M78 88 C43 84 28 91 12 105"></path>
+            <path d="M95 78 C132 55 146 43 163 28"></path>
+            <path d="M100 88 C137 84 152 91 169 105"></path>
+            <path d="M75 69 C43 46 33 30 26 14"></path>
+            <path d="M105 69 C136 45 148 30 156 14"></path>
+            <path d="M75 99 C43 118 31 130 23 140"></path>
+            <path d="M105 99 C136 118 149 130 158 140"></path>
+          </g>
+          <ellipse cx="90" cy="88" rx="34" ry="42" fill="${spider.body}"></ellipse>
+          <circle cx="90" cy="48" r="24" fill="${spider.body}"></circle>
+          <path d="M72 88 C86 76 94 76 108 88 C101 103 79 103 72 88Z" fill="${spider.mark}" opacity="0.9"></path>
+          <circle cx="80" cy="42" r="3" fill="#f7f0df"></circle>
+          <circle cx="100" cy="42" r="3" fill="#f7f0df"></circle>
+          <path d="M78 58 Q90 66 102 58" stroke="#f7f0df" stroke-width="3" fill="none" opacity="0.55"></path>
+        </svg>
+      `;
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame(resetNames = false) {
+      cards = shuffle([...spiders, ...spiders].map((spider, index) => ({ ...spider, cardId: `${spider.id}-${index}` })));
+      revealed = [];
+      scores = [0, 0];
+      activePlayer = 0;
+      matchedPairs = 0;
+      locked = false;
+      if (resetNames) {
+        playerInputs[0].value = "Player 1";
+        playerInputs[1].value = "Player 2";
+      }
+      renderBoard();
+      updateUi(`${playerName(activePlayer)} starts. Reveal two cards.`);
+    }
+
+    function playerName(index) {
+      return playerInputs[index].value.trim() || `Player ${index + 1}`;
+    }
+
+    function renderBoard() {
+      board.innerHTML = "";
+      cards.forEach((spider, index) => {
+        const button = document.createElement("button");
+        button.className = "card";
+        button.type = "button";
+        button.dataset.index = String(index);
+        button.setAttribute("aria-label", "Hidden spider card");
+        button.innerHTML = `
+          <span class="card-inner">
+            <span class="face front"><strong>?</strong><span>spider card</span></span>
+            <span class="face back">
+              ${spiderSvg(spider)}
+              <span class="label">
+                <strong>${spider.common}</strong>
+                <em>${spider.sci}</em>
+              </span>
+            </span>
+          </span>
+        `;
+        button.addEventListener("click", () => revealCard(index));
+        button.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            revealCard(index);
+          }
+        });
+        board.appendChild(button);
+      });
+    }
+
+    function updateUi(message) {
+      scoreEls[0].textContent = scores[0];
+      scoreEls[1].textContent = scores[1];
+      matchedCountEl.textContent = matchedPairs;
+      panels.forEach((panel, index) => panel.classList.toggle("active", index === activePlayer));
+      turnCues.forEach((cue, index) => cue.hidden = index !== activePlayer);
+      statusEl.textContent = message;
+    }
+
+    function revealCard(index) {
+      if (locked) return;
+      const card = board.children[index];
+      if (!card || card.classList.contains("revealed") || card.classList.contains("matched")) return;
+
+      card.classList.add("revealed");
+      card.setAttribute("aria-label", `${cards[index].common}, ${cards[index].sci}`);
+      revealed.push(index);
+
+      if (revealed.length === 2) {
+        resolveTurn();
+      } else {
+        updateUi(`${playerName(activePlayer)} revealed ${cards[index].common}. Choose one more card.`);
+      }
+    }
+
+    function resolveTurn() {
+      const [first, second] = revealed;
+      const matched = cards[first].id === cards[second].id;
+      locked = true;
+
+      if (matched) {
+        setTimeout(() => {
+          board.children[first].classList.add("matched");
+          board.children[second].classList.add("matched");
+          scores[activePlayer] += 1;
+          matchedPairs += 1;
+          revealed = [];
+          locked = false;
+          if (matchedPairs === 8) {
+            finishGame();
+          } else {
+            updateUi(`${playerName(activePlayer)} matched ${cards[first].common} and plays again.`);
+          }
+        }, 350);
+      } else {
+        updateUi(`No match. Look closely, then ${playerName(1 - activePlayer)} will play.`);
+        setTimeout(() => {
+          board.children[first].classList.remove("revealed");
+          board.children[second].classList.remove("revealed");
+          board.children[first].setAttribute("aria-label", "Hidden spider card");
+          board.children[second].setAttribute("aria-label", "Hidden spider card");
+          revealed = [];
+          activePlayer = 1 - activePlayer;
+          locked = false;
+          updateUi(`${playerName(activePlayer)}'s turn. Reveal two cards.`);
+        }, 800);
+      }
+    }
+
+    function finishGame() {
+      const [one, two] = scores;
+      let result = "Draw game.";
+      if (one > two) result = `${playerName(0)} wins.`;
+      if (two > one) result = `${playerName(1)} wins.`;
+      updateUi(`Game over. ${result}`);
+      winnerText.textContent = result;
+      finalScores.textContent = `${playerName(0)} ${one} — ${playerName(1)} ${two}`;
+      dialog.showModal();
+    }
+
+    document.getElementById("playAgain").addEventListener("click", () => startGame(false));
+    document.getElementById("newPlayers").addEventListener("click", () => startGame(true));
+    document.getElementById("dialogReplay").addEventListener("click", () => startGame(false));
+    document.getElementById("dialogNew").addEventListener("click", () => startGame(true));
+    playerInputs.forEach((input) => input.addEventListener("input", () => updateUi(`${playerName(activePlayer)}'s turn. Reveal two cards.`)));
+
+    startGame(false);
+  </script>
+</body>
+</html>

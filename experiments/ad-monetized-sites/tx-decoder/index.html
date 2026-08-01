@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hexdrop — Ethereum TX Decoder & Fee Calculator</title>
+    <meta name="description" content="Look up any Ethereum transaction by hash. See gas used, fee paid in ETH and USD, from/to addresses. Also decodes ABI calldata. No signup.">
+    <link rel="canonical" href="https://hex.host.velinexlabs.com/">
+    <meta property="og:title" content="Hexdrop — ETH TX Decoder">
+    <meta property="og:description" content="Paste a tx hash or calldata. See what it cost and what it called.">
+    <meta property="og:url" content="https://hex.host.velinexlabs.com/">
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --accent:#e74c3c; --text:#e8e8e8; --muted:#666; --border:#222; --green:#00e676; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); max-width:820px; margin:0 auto; padding:24px 20px; line-height:1.5; }
+        a { color:var(--accent); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+        nav { display:flex; flex-wrap:wrap; gap:6px 16px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px; font-size:0.8rem; }
+        nav a { color:var(--muted); }
+        nav a:hover, nav a.here { color:var(--accent); }
+        h1 { font-size:1.6rem; font-weight:700; margin-bottom:2px; }
+        .sub { font-size:0.82rem; color:var(--muted); margin-bottom:20px; }
+        .ad { margin-bottom:20px; min-height:90px; }
+        /* tabs */
+        .tabs { display:flex; gap:0; margin-bottom:0; border-bottom:1px solid var(--border); }
+        .tab { padding:8px 18px; font:inherit; font-size:0.82rem; background:transparent; border:0; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+        .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+        /* panels */
+        .panel { border:1px solid var(--border); border-top:0; background:var(--surface); padding:18px; margin-bottom:20px; }
+        .input-row { display:grid; grid-template-columns:1fr 90px; gap:10px; margin-bottom:0; }
+        input[type=text] { background:#000; color:var(--text); border:1px solid var(--border); padding:10px 12px; font:inherit; font-size:0.78rem; width:100%; }
+        input[type=text]:focus { outline:1px solid var(--accent); }
+        input[type=text]::placeholder { color:var(--muted); }
+        button.go { background:var(--accent); color:#fff; border:0; padding:10px; font:inherit; font-size:0.82rem; cursor:pointer; font-weight:600; }
+        button.go:hover { opacity:0.85; }
+        button.go:disabled { opacity:0.4; cursor:default; }
+        /* result table */
+        .result-block { margin-top:16px; border:1px solid var(--border); }
+        .rb-row { display:grid; grid-template-columns:160px 1fr; border-bottom:1px solid var(--border); font-size:0.8rem; }
+        .rb-row:last-child { border-bottom:0; }
+        .rb-key { padding:8px 12px; color:var(--muted); background:#0a0a0a; }
+        .rb-val { padding:8px 12px; word-break:break-all; color:var(--text); }
+        .rb-val.hi { color:var(--green); font-weight:600; }
+        .rb-val.accent { color:var(--accent); }
+        /* status */
+        .status { font-size:0.72rem; color:var(--muted); margin-top:8px; min-height:1rem; }
+        /* swap */
+        .swap-wrap { border:1px solid var(--border); background:var(--surface); padding:16px; margin-bottom:20px; }
+        .swap-wrap p { font-size:0.8rem; color:var(--muted); margin-bottom:10px; }
+        .tip { font-size:0.75rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; margin-top:4px; }
+        .tip span { color:var(--text); word-break:break-all; }
+        footer { font-size:0.72rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; margin-top:16px; }
+        @media(max-width:500px){ .rb-row { grid-template-columns:100px 1fr; } }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/" class="here">Hexdrop</a>
+    <a href="https://gas.host.velinexlabs.com">Gaspipe (gas fees)</a>
+    <a href="https://converter.host.velinexlabs.com">Chainrate (converter)</a>
+    <a href="https://wallet.host.velinexlabs.com">Walletwatch</a>
+    <a href="https://approvals.host.velinexlabs.com">Approvalscan</a>
+</nav>
+
+<h1>Hexdrop</h1>
+<p class="sub">Ethereum TX lookup · calldata decoder · fee calculator</p>
+
+<div class="ad">
+    <div style="width:100%;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;"></iframe>
+    </div>
+</div>
+
+<div class="tabs">
+    <button class="tab active" onclick="switchTab('tx',this)">TX Hash Lookup</button>
+    <button class="tab" onclick="switchTab('abi',this)">Calldata Decoder</button>
+</div>
+
+<!-- TX lookup panel -->
+<div class="panel" id="panel-tx">
+    <div class="input-row">
+        <input type="text" id="txhash" placeholder="0x transaction hash (66 chars)" spellcheck="false" autocomplete="off">
+        <button class="go" id="btn-tx" onclick="lookupTx()">Decode</button>
+    </div>
+    <div id="tx-result"></div>
+    <p class="status" id="tx-status"></p>
+</div>
+
+<!-- ABI calldata panel -->
+<div class="panel" id="panel-abi" style="display:none;">
+    <div class="input-row">
+        <input type="text" id="calldata" placeholder="0x calldata hex" spellcheck="false" autocomplete="off">
+        <button class="go" id="btn-abi" onclick="decodeCalldata()">Decode</button>
+    </div>
+    <div id="abi-result"></div>
+    <p class="status" id="abi-status"></p>
+</div>
+
+<div class="swap-wrap">
+    <p>swap crypto — 1000+ pairs, no account</p>
+    <iframe id="iframe-widget" src="https://changenow.io/embeds/exchange-widget/v2/widget.html?FAQ=true&amount=0.1&amountFiat=1500&backgroundColor=0a0a0a&darkMode=true&from=btc&fromFiat=eur&horizontal=false&isFiat&lang=en-US&link_id=84ce7268103a6c&locales=true&logo=true&primaryColor=e74c3c&to=eth&toFiat=eth&toTheMoon=true" style="height:356px;width:100%;border:none;" title="ChangeNOW crypto swap"></iframe>
+    <script defer type="text/javascript" src="https://changenow.io/embeds/exchange-widget/v2/stepper-connector.js"></script>
+</div>
+
+<div class="tip">tip jar · <span>0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM/ETH)</div>
+<footer>reads Ethereum public RPC only · no wallet connection · no tracking · <a href="/sitemap.xml">sitemap</a></footer>
+
+<script>
+const RPC = 'https://ethereum-rpc.publicnode.com';
+let ethUsd = 0;
+
+function switchTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-tx').style.display  = name==='tx'  ? '' : 'none';
+    document.getElementById('panel-abi').style.display = name==='abi' ? '' : 'none';
+}
+
+async function rpc(method, params=[]) {
+    const r = await fetch(RPC, { method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:Date.now(),method,params}) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    return j.result;
+}
+
+async function getEthPrice() {
+    if (ethUsd) return ethUsd;
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+    const j = await r.json();
+    ethUsd = Number(j.ethereum?.usd || 0);
+    return ethUsd;
+}
+
+function weiToEth(hex) { return Number(BigInt(hex)) / 1e18; }
+function hexToNum(hex) { return Number(BigInt(hex)); }
+function shortAddr(a) { return a ? a.slice(0,8)+'…'+a.slice(-6) : '—'; }
+function fmtEth(n) { return n.toFixed(8).replace(/0+$/,'').replace(/\.$/,'') + ' ETH'; }
+function fmtUsd(n) { return n >= 0.01 ? '$'+n.toFixed(2) : n >= 0.0001 ? '$'+n.toFixed(4) : '< $0.0001'; }
+
+function row(k,v,cls='') { return `<div class="rb-row"><span class="rb-key">${k}</span><span class="rb-val ${cls}">${v}</span></div>`; }
+
+async function lookupTx() {
+    const hash = document.getElementById('txhash').value.trim();
+    const btn = document.getElementById('btn-tx');
+    const status = document.getElementById('tx-status');
+    const result = document.getElementById('tx-result');
+
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) { status.textContent = 'invalid tx hash — must be 0x + 64 hex chars'; return; }
+
+    btn.disabled = true;
+    status.textContent = 'fetching...';
+    result.innerHTML = '';
+
+    try {
+        const [tx, receipt, price] = await Promise.all([
+            rpc('eth_getTransactionByHash',[hash]),
+            rpc('eth_getTransactionReceipt',[hash]),
+            getEthPrice()
+        ]);
+
+        if (!tx) { status.textContent = 'tx not found on Ethereum mainnet'; btn.disabled=false; return; }
+
+        const gasPrice   = weiToEth(tx.gasPrice || '0x0');
+        const gasUsed    = receipt ? hexToNum(receipt.gasUsed) : null;
+        const feeEth     = gasPrice * (gasUsed || 0);
+        const feeUsd     = feeEth * price;
+        const valueEth   = weiToEth(tx.value || '0x0');
+        const block      = tx.blockNumber ? hexToNum(tx.blockNumber) : null;
+        const status_ok  = receipt ? (hexToNum(receipt.status) === 1 ? '✓ success' : '✗ reverted') : 'pending';
+
+        const rows = [
+            row('status', status_ok, hexToNum(receipt?.status||'0x1')===1?'hi':'accent'),
+            row('block', block || 'pending'),
+            row('from', `<a href="https://etherscan.io/address/${tx.from}" target="_blank" rel="noopener">${shortAddr(tx.from)}</a>`),
+            row('to',   tx.to ? `<a href="https://etherscan.io/address/${tx.to}" target="_blank" rel="noopener">${shortAddr(tx.to)}</a>` : '(contract create)'),
+            row('value', fmtEth(valueEth)),
+            row('gas price', (gasPrice * 1e9).toFixed(2) + ' Gwei'),
+            row('gas used', gasUsed ? gasUsed.toLocaleString() : '—'),
+            row('fee paid (ETH)', fmtEth(feeEth)),
+            row('fee paid (USD)', fmtUsd(feeUsd), 'accent'),
+            row('input data', tx.input && tx.input !== '0x' ? tx.input.slice(0,34)+'…' : '(empty)'),
+            row('etherscan', `<a href="https://etherscan.io/tx/${hash}" target="_blank" rel="noopener">view full tx →</a>`),
+        ];
+
+        result.innerHTML = `<div class="result-block">${rows.join('')}</div>`;
+        status.textContent = 'fetched at ' + new Date().toLocaleTimeString();
+    } catch(e) {
+        status.textContent = 'error: ' + e.message;
+    }
+    btn.disabled = false;
+}
+
+async function decodeCalldata() {
+    const hex = document.getElementById('calldata').value.trim();
+    const btn = document.getElementById('btn-abi');
+    const status = document.getElementById('abi-status');
+    const result = document.getElementById('abi-result');
+
+    if (!hex.startsWith('0x') || hex.length < 10) { status.textContent = 'need at least 0x + 8 hex chars (4-byte selector)'; return; }
+
+    btn.disabled = true;
+    status.textContent = 'looking up selector...';
+    result.innerHTML = '';
+
+    const selector = hex.slice(0,10).toLowerCase();
+    const rows = [ row('selector (4-byte)', selector) ];
+
+    try {
+        const r = await fetch(`https://www.4byte.directory/api/v1/signatures/?hex_signature=${selector}`);
+        const j = await r.json();
+        const sigs = j.results || [];
+        if (sigs.length) {
+            sigs.slice(0,3).forEach(s => rows.push(row('function sig', `<span style="color:var(--green)">${s.text_signature}</span>`)));
+        } else {
+            rows.push(row('function sig', 'unknown — not in 4byte.directory'));
+        }
+    } catch(e) {
+        rows.push(row('function sig', 'lookup failed: ' + e.message));
+    }
+
+    if (hex.length > 10) {
+        const params = hex.slice(10);
+        rows.push(row('param data length', (params.length/2) + ' bytes'));
+        rows.push(row('raw params', params.slice(0,64) + (params.length > 64 ? '…' : '')));
+    }
+
+    result.innerHTML = `<div class="result-block">${rows.join('')}</div>`;
+    status.textContent = 'done';
+    btn.disabled = false;
+}
+
+document.getElementById('txhash').addEventListener('keydown', e => { if (e.key==='Enter') lookupTx(); });
+document.getElementById('calldata').addEventListener('keydown', e => { if (e.key==='Enter') decodeCalldata(); });
+</script>
+</body>
+</html>

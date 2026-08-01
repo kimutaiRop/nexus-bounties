@@ -1,0 +1,11 @@
+[
+  {
+    "label": "taskmarket-worker",
+    "chain": "Base/EVM",
+    "address": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+    "purpose": "Taskmarket worker submissions",
+    "balance": "not checked",
+    "last_checked": "2026-07-29",
+    "secret_path": "wallets/private/taskmarket-worker.json"
+  }
+]

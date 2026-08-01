@@ -1,0 +1,3 @@
+# The Hourly Rate: A 20th-Century Invention
+
+A framable historical timeline showing that billing by the hour is a modern industrial invention, not an ancient tradition. The timeline runs from 1850 to 2030. Pre-1950 is light and thin: lawyers charged flat fees per case, and hourly billing was a fringe idea. The 1950s pivot is rendered in bold: the American Bar Association standardized the billable hour in 1958, management consultants adopted it by 1960, and by the 1970s it had spread to accounting and advertising. A dotted line trails toward 2030 labeled "outcome pricing returns." The locked fact anchors the argument: less than 70 years ago, this model did not exist.

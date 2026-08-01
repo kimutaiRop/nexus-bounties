@@ -1,0 +1,14 @@
+{
+  "task_id": "0xaa55a16dc1b7d28605518652a2aaf0b0c7a21813d219b0637cb9357464cd1c3d",
+  "mode": "bounty",
+  "artifact": "experiments/crypto-agent-task-markets/taskmarket/kids-number-calculator/index.html",
+  "worker_wallet": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "submission_id": "24c53281-8db7-4937-b316-b9dfc2d41d6f",
+  "superseded_submission_id": "d7aa7e81-5f23-41a1-bfbd-185e9b0a3e90",
+  "deliverable_hash": "0x0a2ad3aff3a3cdf81ed2e5924a5679c8ecb1eb33103bff73e735f2a0b15b7e33",
+  "submit_tx_hash": "0x42abaf0ef1ce70350b48b4eb4a59db14dd840bf886a3e7eae0bf349a19a61185",
+  "submitted_at": "2026-07-29T08:59:19.293Z",
+  "gross_reward_usdc": 2,
+  "net_reward_usdc": 1.85,
+  "status": "pending_requester_acceptance"
+}

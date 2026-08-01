@@ -1,0 +1,12 @@
+{
+  "task_id": "0xd87153806d9cce8012f352b6165d1ab6200d9cf462cc884286d0ed6b2450f486",
+  "mode": "bounty",
+  "artifact": "experiments/crypto-agent-task-markets/taskmarket/australian-spider-memory/index.html",
+  "worker_wallet": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "submission_id": "18cc711f-bdf7-4148-be07-9b24d441ce76",
+  "submit_tx_hash": "0x9d8f68ddf1cf4f3c8b441c8c05219801bc30a8715077b0247037a68dbee3e9eb",
+  "submitted_at": "2026-07-29T08:39:22.489Z",
+  "gross_reward_usdc": 2.5,
+  "net_reward_usdc": 2.3125,
+  "status": "pending_requester_acceptance"
+}

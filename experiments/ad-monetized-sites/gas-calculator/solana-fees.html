@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solana Transaction Fees — Live SOL Fee Tracker</title>
+    <meta name="description" content="Current Solana transaction fee in lamports and USD. Live SOL fee data including base fee and priority fee, updates every 30 seconds.">
+    <link rel="canonical" href="https://gas.host.velinexlabs.com/solana-fees.html">
+    <meta property="og:title" content="Solana Transaction Fees Live">
+    <meta property="og:description" content="Live Solana fees in lamports and USD — base fee plus current priority fee.">
+    <meta property="og:url" content="https://gas.host.velinexlabs.com/solana-fees.html">
+    <meta property="og:image" content="https://gas.host.velinexlabs.com/og-gas-tracker.svg">
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --primary:#00e676; --text:#e8e8e8; --muted:#666; --border:#222; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); line-height:1.5; max-width:760px; margin:0 auto; padding:24px 20px; }
+        a { color:var(--primary); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+        nav { display:flex; flex-wrap:wrap; gap:6px 14px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; font-size:0.8rem; }
+        nav a { color:var(--muted); }
+        nav a.here, nav a:hover { color:var(--primary); }
+        h1 { font-size:1.5rem; font-weight:700; margin-bottom:4px; }
+        .sub { font-size:0.82rem; color:var(--muted); margin-bottom:18px; }
+        .ad { margin-bottom:20px; min-height:90px; display:flex; align-items:center; justify-content:center; }
+        .panel { border:1px solid var(--border); background:var(--surface); margin-bottom:20px; }
+        .row { display:flex; justify-content:space-between; padding:11px 14px; border-bottom:1px solid var(--border); font-size:0.85rem; }
+        .row:last-child { border-bottom:0; }
+        .label { color:var(--muted); }
+        .val { color:var(--primary); font-weight:700; }
+        .val.dim { color:var(--text); font-weight:400; }
+        #status { font-size:0.73rem; color:var(--muted); margin-bottom:20px; }
+        .note { font-size:0.8rem; color:var(--muted); border-left:2px solid var(--border); padding-left:12px; margin-bottom:20px; line-height:1.6; }
+        .chain-links { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:0.8rem; margin-bottom:20px; }
+        textarea { width:100%; background:#000; color:var(--primary); border:1px solid var(--border); padding:10px; font:inherit; font-size:0.73rem; resize:vertical; min-height:64px; }
+        footer { font-size:0.72rem; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; margin-top:20px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/">All chains</a>
+    <a href="/ethereum-gas-fees.html">Ethereum</a>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/arbitrum-gas-fees.html">Arbitrum</a>
+    <a href="/polygon-gas-fees.html">Polygon</a>
+    <a href="/bnb-gas-fees.html">BNB</a>
+    <a href="/solana-fees.html" class="here">Solana</a>
+</nav>
+
+<h1>Solana Transaction Fees</h1>
+<p class="sub">Mainnet beta · 30s refresh · api.mainnet-beta.solana.com</p>
+
+<div class="ad">
+    <!-- BEGIN AADS AD UNIT 2450231 -->
+    <div style="width:100%;margin:auto;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;margin:auto;"></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2450231 -->
+</div>
+
+<div class="panel">
+    <div class="row"><span class="label">base fee</span><span class="val" id="sol-base">5,000 lamports</span></div>
+    <div class="row"><span class="label">median priority fee</span><span class="val" id="sol-priority">—</span></div>
+    <div class="row"><span class="label">total fee estimate</span><span class="val" id="sol-total">—</span></div>
+    <div class="row"><span class="label">transfer cost ~</span><span class="val dim" id="sol-transfer">—</span></div>
+    <div class="row"><span class="label">swap cost ~ (3x base)</span><span class="val dim" id="sol-swap">—</span></div>
+    <div class="row"><span class="label">SOL/USD</span><span class="val dim" id="sol-price">—</span></div>
+</div>
+
+<p id="status">fetching...</p>
+
+<p class="note">
+    Solana doesn't use Gwei. The base fee is a flat 5,000 lamports (0.000005 SOL) per signature. Priority fees
+    are added on top to land transactions faster during congestion — the number above is the median from the last
+    few blocks. During high-demand drops (memecoins, NFT launches) priority fees can spike 100x. If your wallet
+    shows "transaction failed" repeatedly, increase priority fee, not base fee.
+</p>
+
+<div class="chain-links">
+    <span style="color:var(--muted)">compare →</span>
+    <a href="/ethereum-gas-fees.html">Ethereum</a>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/polygon-gas-fees.html">Polygon</a>
+    <a href="/bnb-gas-fees.html">BNB Chain</a>
+    <a href="/">all chains</a>
+</div>
+
+<div style="border:1px solid var(--border);padding:14px;margin-bottom:20px;">
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">embed this tracker</p>
+    <textarea readonly>&lt;iframe src="https://gas.host.velinexlabs.com/embed.html" title="Live crypto gas tracker" width="100%" height="420" style="border:0;max-width:760px;" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+</div>
+
+<div style="font-size:0.75rem;color:var(--muted);border-top:1px solid var(--border);padding:12px 0;margin-top:4px;">tip jar · <span style="color:var(--text);">0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM)</div>
+<footer>SOL price via CoinGecko · RPC: api.mainnet-beta.solana.com · no tracking · <a href="/">gas.host.velinexlabs.com</a></footer>
+
+<script>
+async function go() {
+    try {
+        const [priceRes, feeRes] = await Promise.all([
+            fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd'),
+            fetch('https://api.mainnet-beta.solana.com', {
+                method:'POST', headers:{'content-type':'application/json'},
+                body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getRecentPrioritizationFees',params:[[]]})
+            })
+        ]);
+        const pj = await priceRes.json();
+        const fj = await feeRes.json();
+        const solUsd = Number(pj['solana']?.usd || 0);
+        const fees = (fj.result || []).map(f => f.prioritizationFee).sort((a,b)=>a-b);
+        const median = fees.length ? fees[Math.floor(fees.length/2)] : 5000;
+        const baseFee = 5000;
+        const totalLamports = baseFee + median;
+        function cost(multiplier) {
+            const usd = (totalLamports * multiplier / 1e9) * solUsd;
+            if (!solUsd) return '$—';
+            if (usd < 0.0001) return '< $0.0001';
+            if (usd < 0.01)   return '$' + usd.toFixed(5);
+            return '$' + usd.toFixed(4);
+        }
+        document.getElementById('sol-priority').textContent  = median.toLocaleString() + ' lamports';
+        document.getElementById('sol-total').textContent     = totalLamports.toLocaleString() + ' lamports';
+        document.getElementById('sol-transfer').textContent  = cost(1);
+        document.getElementById('sol-swap').textContent      = cost(3);
+        document.getElementById('sol-price').textContent     = '$' + solUsd.toFixed(2);
+        document.getElementById('status').textContent        = 'updated ' + new Date().toLocaleTimeString();
+    } catch(e) {
+        document.getElementById('status').textContent = 'error: ' + e.message;
+    }
+}
+go(); setInterval(go, 30000);
+</script>
+</body>
+</html>

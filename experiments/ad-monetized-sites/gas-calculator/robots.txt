@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gas.host.velinexlabs.com/sitemap.xml

@@ -1,0 +1,13 @@
+{
+  "claimed_at": "2026-07-29T12:16:50.844Z",
+  "job_id": "734626a0-26b5-478b-b9cf-fb575aea8adc",
+  "wallet_address": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "http_status": 200,
+  "response": {
+    "success": true,
+    "jobId": "734626a0-26b5-478b-b9cf-fb575aea8adc",
+    "status": "claimed",
+    "claim_ttl_seconds": 86400,
+    "claim_expires_at": 1785413810
+  }
+}

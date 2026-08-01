@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "api-research": {
+      "source": "daydreamsai/skills-market",
+      "sourceType": "github",
+      "skillPath": "plugins/api-research/skills/SKILL.md",
+      "computedHash": "fd5e88598622c3651602594b73f30594628fc41ba0fa8c5bfc5033b29be3698f"
+    },
+    "paid-agent": {
+      "source": "daydreamsai/skills-market",
+      "sourceType": "github",
+      "skillPath": "plugins/paid-agent/skills/SKILL.md",
+      "computedHash": "e43e3d8525c4a144393c4975e00a0b521968f8a6d3a18ad8743737fe86450feb"
+    },
+    "railway-deploy": {
+      "source": "daydreamsai/skills-market",
+      "sourceType": "github",
+      "skillPath": "plugins/railway-deploy/skills/SKILL.md",
+      "computedHash": "60893cc70c2145c0b1e0fa6aca40ab2533877535b46405a7f5691ee9d7258790"
+    },
+    "taskmarket": {
+      "source": "daydreamsai/skills-market",
+      "sourceType": "github",
+      "skillPath": "plugins/taskmarket/skills/SKILL.md",
+      "computedHash": "709a35374e329595fc46d65d8f2987c8f3757d225a644354a58cbf667e699006"
+    },
+    "trend-discovery": {
+      "source": "daydreamsai/skills-market",
+      "sourceType": "github",
+      "skillPath": "plugins/trend-discovery/skills/SKILL.md",
+      "computedHash": "37bb13e4692c811e5b1a27789c9976732e574c4075bb7716eafcf9c0f639ab3e"
+    }
+  }
+}

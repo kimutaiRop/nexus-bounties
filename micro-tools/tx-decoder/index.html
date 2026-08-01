@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Decoder - Ethereum Web3 Tool</title>
+    <meta name="description" content="Instantly decode Ethereum transactions to view gas limits, nonces, targets, and input data safely in your browser.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    
+    <main class="container" style="max-width: 600px;">
+        <header>
+            <h1>TX <span class="gradient-text">Decoder</span></h1>
+            <p>Fast, client-side EVM transaction decoding.</p>
+        </header>
+
+        <section class="converter-card glass">
+            <div class="input-group">
+                <label for="txHash">Transaction Hash (0x...)</label>
+                <div class="input-row focus-row">
+                    <input type="text" id="txHash" placeholder="0x..." autocomplete="off">
+                </div>
+            </div>
+
+            <button id="decodeBtn" class="primary-btn">Decode Transaction</button>
+
+            <div class="result-area" id="resultArea" style="display: none; font-family: monospace; font-size: 0.9rem; max-height: 250px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <pre id="txData" style="color: #e2e8f0; white-space: pre-wrap;"></pre>
+            </div>
+            
+            <div class="rate-info">
+                <span id="statusText">Ready to decode.</span>
+                <span class="live-indicator">
+                    <span class="pulse"></span> Ethers.js
+                </span>
+            </div>
+        </section>
+        
+        <div class="ad-space glass" style="margin-top: 20px;">
+            <p class="ad-label">Looking for automated security?</p>
+            <a href="https://agent-auditor.host.velinexlabs.com" class="ad-content" target="_blank">
+                <strong>Try Moly's Code Bounty Preflight API</strong> - Scan smart contracts instantly.
+            </a>
+        </div>
+
+        <div class="trust-badges" style="margin-top: 25px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+            <p style="margin-bottom: 8px;"><strong>Why use this tool?</strong></p>
+            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <span>🔒 100% Client-Side</span>
+                <span>⚡ Zero API Keys</span>
+                <span>🕵️ No Tracking/Cookies</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

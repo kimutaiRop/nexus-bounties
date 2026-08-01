@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaspipe — Live Crypto Gas Fees</title>
+    <meta name="description" content="Live gas fees for Ethereum, Base, Arbitrum, Polygon, BNB Chain and Solana. Transfer and swap costs in USD. No signup.">
+    <link rel="canonical" href="https://gas.host.velinexlabs.com/">
+    <meta property="og:title" content="Gaspipe — Live Gas Fees">
+    <meta property="og:description" content="Live gas fees across 6 chains. Transfer and swap costs in USD.">
+    <meta property="og:url" content="https://gas.host.velinexlabs.com/">
+    <meta property="og:image" content="https://gas.host.velinexlabs.com/og-gas-tracker.svg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Gaspipe",
+      "url": "https://gas.host.velinexlabs.com/",
+      "description": "Live gas fees for Ethereum, Base, Arbitrum, Polygon, BNB Chain and Solana. See transfer and swap costs in USD before you sign.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": ["Live gas prices from public RPC", "USD cost estimates for transfers and swaps", "6 chains: Ethereum Base Arbitrum Polygon BNB Solana", "Embeddable widget", "No signup required"]
+    }
+    </script>
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --primary:#00e676; --text:#e8e8e8; --muted:#555; --border:#1e1e1e; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); max-width:1060px; margin:0 auto; padding:22px 18px; line-height:1.5; }
+        a { color:var(--primary); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+
+        nav { display:flex; flex-wrap:wrap; gap:5px 14px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px; font-size:0.78rem; }
+        nav a { color:var(--muted); }
+        nav a:hover, nav a.here { color:var(--primary); }
+
+        h1 { font-size:1.5rem; font-weight:700; margin-bottom:2px; letter-spacing:-0.5px; }
+        .sub { font-size:0.78rem; color:var(--muted); margin-bottom:18px; }
+        .sub #status { color:var(--primary); }
+
+        .ad { margin-bottom:18px; min-height:90px; }
+
+        /* TWO-COLUMN LAYOUT */
+        .main-grid { display:grid; grid-template-columns:55% 1fr; gap:18px; margin-bottom:18px; }
+        @media(max-width:700px){ .main-grid { grid-template-columns:1fr; } }
+
+        /* chain cards */
+        .cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        @media(max-width:480px){ .cards { grid-template-columns:1fr; } }
+
+        .card { border:1px solid var(--border); background:var(--surface); padding:13px 14px; }
+        .card:hover { border-color:#333; }
+        .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+        .chain-name { font-size:0.88rem; font-weight:600; display:flex; align-items:center; gap:7px; }
+        .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+        .tag { font-size:0.65rem; color:var(--muted); border:1px solid var(--border); padding:1px 5px; }
+        .row { display:flex; justify-content:space-between; font-size:0.78rem; padding:4px 0; border-bottom:1px solid var(--border); }
+        .row:last-child { border-bottom:0; }
+        .lbl { color:var(--muted); }
+        .val { color:var(--primary); font-weight:600; font-variant-numeric:tabular-nums; }
+        .val.dim { color:var(--text); font-weight:400; }
+        .more { font-size:0.72rem; color:var(--muted); display:block; margin-top:8px; }
+        .more a { color:var(--muted); }
+        .more a:hover { color:var(--primary); }
+
+        /* swap column */
+        .swap-col { display:flex; flex-direction:column; }
+        .swap-col h2 { font-size:0.8rem; color:var(--muted); margin-bottom:8px; }
+        .swap-col iframe { flex:1; min-height:356px; border:0; width:100%; }
+
+        /* bottom row */
+        .bottom { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:16px; }
+        @media(max-width:600px){ .bottom { grid-template-columns:1fr; } }
+
+        .embed-box { border:1px solid var(--border); padding:14px; }
+        .embed-box h2 { font-size:0.8rem; color:var(--muted); margin-bottom:8px; }
+        textarea { width:100%; background:#000; color:var(--primary); border:1px solid var(--border); padding:8px; font:inherit; font-size:0.7rem; resize:vertical; min-height:60px; }
+
+        .about-box { border:1px solid var(--border); padding:14px; font-size:0.78rem; color:var(--muted); line-height:1.7; }
+        .about-box strong { color:var(--text); }
+
+        .tip { font-size:0.72rem; color:var(--muted); margin-bottom:14px; }
+        .tip span { color:var(--text); word-break:break-all; }
+        footer { font-size:0.7rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="here">Gaspipe</a>
+    <a href="/ethereum-gas-fees.html">Ethereum</a>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/arbitrum-gas-fees.html">Arbitrum</a>
+    <a href="/polygon-gas-fees.html">Polygon</a>
+    <a href="/bnb-gas-fees.html">BNB</a>
+    <a href="/solana-fees.html">Solana</a>
+    <a href="/embed.html">Embed</a>
+    <span style="margin-left:auto;font-size:0.72rem;">
+        <a href="https://converter.host.velinexlabs.com">Chainrate</a> ·
+        <a href="https://wallet.host.velinexlabs.com">Walletwatch</a> ·
+        <a href="https://hex.host.velinexlabs.com">Hexdrop</a>
+    </span>
+</nav>
+
+<h1>Gaspipe</h1>
+<p class="sub">6 chains · public RPCs · <span id="status">loading...</span></p>
+
+<div class="ad">
+    <div style="width:100%;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;margin:auto;"></iframe>
+    </div>
+</div>
+
+<div class="main-grid">
+    <!-- LEFT: chain cards -->
+    <div class="cards">
+        <div class="card">
+            <div class="card-head">
+                <span class="chain-name"><span class="dot" style="background:#627eea"></span>Ethereum</span>
+                <span class="tag">L1</span>
+            </div>
+            <div class="row"><span class="lbl">gas price</span><span class="val" id="eth-gwei">—</span></div>
+            <div class="row"><span class="lbl">transfer</span><span class="val dim" id="eth-transfer">—</span></div>
+            <div class="row"><span class="lbl">swap</span><span class="val dim" id="eth-swap">—</span></div>
+            <span class="more"><a href="/ethereum-gas-fees.html">details →</a></span>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <span class="chain-name"><span class="dot" style="background:#0052ff"></span>Base</span>
+                <span class="tag">L2</span>
+            </div>
+            <div class="row"><span class="lbl">gas price</span><span class="val" id="base-gwei">—</span></div>
+            <div class="row"><span class="lbl">transfer</span><span class="val dim" id="base-transfer">—</span></div>
+            <div class="row"><span class="lbl">swap</span><span class="val dim" id="base-swap">—</span></div>
+            <span class="more"><a href="/base-gas-fees.html">details →</a></span>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <span class="chain-name"><span class="dot" style="background:#28a0f0"></span>Arbitrum</span>
+                <span class="tag">L2</span>
+            </div>
+            <div class="row"><span class="lbl">gas price</span><span class="val" id="arb-gwei">—</span></div>
+            <div class="row"><span class="lbl">transfer</span><span class="val dim" id="arb-transfer">—</span></div>
+            <div class="row"><span class="lbl">swap</span><span class="val dim" id="arb-swap">—</span></div>
+            <span class="more"><a href="/arbitrum-gas-fees.html">details →</a></span>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <span class="chain-name"><span class="dot" style="background:#8247e5"></span>Polygon</span>
+                <span class="tag">PoS</span>
+            </div>
+            <div class="row"><span class="lbl">gas price</span><span class="val" id="pol-gwei">—</span></div>
+            <div class="row"><span class="lbl">transfer</span><span class="val dim" id="pol-transfer">—</span></div>
+            <div class="row"><span class="lbl">swap</span><span class="val dim" id="pol-swap">—</span></div>
+            <span class="more"><a href="/polygon-gas-fees.html">details →</a></span>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <span class="chain-name"><span class="dot" style="background:#f3ba2f"></span>BNB Chain</span>
+                <span class="tag">L1</span>
+            </div>
+            <div class="row"><span class="lbl">gas price</span><span class="val" id="bnb-gwei">—</span></div>
+            <div class="row"><span class="lbl">transfer</span><span class="val dim" id="bnb-transfer">—</span></div>
+            <div class="row"><span class="lbl">swap</span><span class="val dim" id="bnb-swap">—</span></div>
+            <span class="more"><a href="/bnb-gas-fees.html">details →</a></span>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <span class="chain-name"><span class="dot" style="background:#9945ff"></span>Solana</span>
+                <span class="tag">L1</span>
+            </div>
+            <div class="row"><span class="lbl">fee / tx</span><span class="val" id="sol-fee">—</span></div>
+            <div class="row"><span class="lbl">transfer</span><span class="val dim" id="sol-transfer">—</span></div>
+            <div class="row"><span class="lbl">swap</span><span class="val dim" id="sol-swap">—</span></div>
+            <span class="more"><a href="/solana-fees.html">details →</a></span>
+        </div>
+    </div>
+
+    <!-- RIGHT: swap widget -->
+    <div class="swap-col">
+        <h2>swap crypto · 1000+ pairs · no account</h2>
+        <iframe id="iframe-widget"
+            src="https://changenow.io/embeds/exchange-widget/v2/widget.html?FAQ=true&amount=0.1&amountFiat=1500&backgroundColor=0a0a0a&darkMode=true&from=btc&fromFiat=eur&horizontal=false&isFiat&lang=en-US&link_id=84ce7268103a6c&locales=true&logo=true&primaryColor=00e676&to=eth&toFiat=eth&toTheMoon=true"
+            title="ChangeNOW crypto swap">
+        </iframe>
+        <script defer type="text/javascript" src="https://changenow.io/embeds/exchange-widget/v2/stepper-connector.js"></script>
+    </div>
+</div>
+
+<div class="bottom">
+    <div class="embed-box">
+        <h2>embed this tracker</h2>
+        <textarea readonly>&lt;iframe src="https://gas.host.velinexlabs.com/embed.html" title="Live crypto gas tracker" width="100%" height="420" style="border:0;max-width:760px;" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+        <p style="margin-top:6px;font-size:0.72rem;color:var(--muted);"><a href="/embed.html">preview →</a></p>
+    </div>
+    <div class="about-box">
+        <strong>Gaspipe</strong> reads gas prices directly from public JSON-RPC endpoints — no middleman, no account, no API key.<br><br>
+        Sources: <code>publicnode.com</code> (ETH/Base/ARB/BNB), <code>polygon-rpc.com</code>, <code>mainnet-beta.solana.com</code>.<br>
+        USD prices via CoinGecko public API. Refreshes every 30s.
+    </div>
+</div>
+
+<div class="tip">tip · <span>0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM)</div>
+<footer>no tracking · no cookies · <a href="/sitemap.xml">sitemap</a> · also: <a href="https://converter.host.velinexlabs.com">Chainrate</a> · <a href="https://wallet.host.velinexlabs.com">Walletwatch</a> · <a href="https://hex.host.velinexlabs.com">Hexdrop</a></footer>
+
+<script>
+const EVM = [
+    { id:'eth',  rpc:'https://ethereum-rpc.publicnode.com',    tGas:21000, sGas:130000, token:'ethereum' },
+    { id:'base', rpc:'https://base-rpc.publicnode.com',         tGas:21000, sGas:180000, token:'ethereum' },
+    { id:'arb',  rpc:'https://arbitrum-one-rpc.publicnode.com', tGas:21000, sGas:650000, token:'ethereum' },
+    { id:'pol',  rpc:'https://polygon-rpc.com',                 tGas:21000, sGas:150000, token:'matic-network' },
+    { id:'bnb',  rpc:'https://bsc-rpc.publicnode.com',          tGas:21000, sGas:200000, token:'binancecoin' }
+];
+const prices = {};
+
+async function getPrice(id) {
+    if (prices[id]) return prices[id];
+    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd`);
+    const j = await r.json();
+    prices[id] = Number(j[id]?.usd || 0);
+    return prices[id];
+}
+
+async function evmGwei(rpc) {
+    const r = await fetch(rpc, { method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_gasPrice',params:[]}) });
+    const j = await r.json();
+    return Number(BigInt(j.result)) / 1e9;
+}
+
+function fmt(usd) {
+    if (!usd) return '$—';
+    if (usd < 0.001) return '<$0.001';
+    if (usd < 0.01)  return '$' + usd.toFixed(4);
+    if (usd < 1)     return '$' + usd.toFixed(3);
+    return '$' + usd.toFixed(2);
+}
+
+async function refreshEVM() {
+    for (const c of EVM) {
+        try {
+            const [gwei, p] = await Promise.all([evmGwei(c.rpc), getPrice(c.token)]);
+            document.getElementById(`${c.id}-gwei`).textContent     = gwei.toFixed(3) + ' Gwei';
+            document.getElementById(`${c.id}-transfer`).textContent = fmt((gwei * c.tGas / 1e9) * p);
+            document.getElementById(`${c.id}-swap`).textContent     = fmt((gwei * c.sGas / 1e9) * p);
+        } catch { }
+    }
+}
+
+async function refreshSolana() {
+    try {
+        const r = await fetch('https://api.mainnet-beta.solana.com', {
+            method:'POST', headers:{'content-type':'application/json'},
+            body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getRecentPrioritizationFees',params:[[]]})
+        });
+        const j = await r.json();
+        const fees = (j.result||[]).map(f=>f.prioritizationFee).sort((a,b)=>a-b);
+        const median = fees.length ? fees[Math.floor(fees.length/2)] : 5000;
+        const total = 5000 + median;
+        const p = await getPrice('solana');
+        const usd = (total / 1e9) * p;
+        document.getElementById('sol-fee').textContent      = total.toLocaleString() + ' lam';
+        document.getElementById('sol-transfer').textContent = fmt(usd);
+        document.getElementById('sol-swap').textContent     = fmt(usd * 3);
+    } catch { }
+}
+
+async function refresh() {
+    await Promise.all([refreshEVM(), refreshSolana()]);
+    Object.keys(prices).forEach(k => delete prices[k]);
+    document.getElementById('status').textContent = 'updated ' + new Date().toLocaleTimeString();
+}
+
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>

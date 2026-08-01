@@ -1,0 +1,47 @@
+{
+  "retrieved_at": "2026-07-29",
+  "languages": [
+    {
+      "name": "Python",
+      "latest_stable_version": "3.14.6",
+      "release_date": "2026-06-10",
+      "release_notes_url": "https://www.python.org/downloads/release/python-3146/",
+      "source_url": "https://www.python.org/downloads/"
+    },
+    {
+      "name": "Go",
+      "latest_stable_version": "1.26.5",
+      "release_date": "2026-07-07",
+      "release_notes_url": "https://go.dev/doc/go1.26",
+      "source_url": "https://go.dev/doc/devel/release"
+    },
+    {
+      "name": "Rust",
+      "latest_stable_version": "1.97.1",
+      "release_date": "2026-07-16",
+      "release_notes_url": "https://blog.rust-lang.org/2026/07/16/Rust-1.97.1/",
+      "source_url": "https://blog.rust-lang.org/releases/"
+    },
+    {
+      "name": "Node.js",
+      "latest_stable_version": "26.5.0",
+      "release_date": "2026-07-08",
+      "release_notes_url": "https://nodejs.org/en/blog/release/v26.5.0",
+      "source_url": "https://nodejs.org/en/download/archive/v26.5.0"
+    },
+    {
+      "name": "Ruby",
+      "latest_stable_version": "4.0.6",
+      "release_date": "2026-07-14",
+      "release_notes_url": "https://www.ruby-lang.org/en/news/2026/07/14/ruby-4-0-6-released/",
+      "source_url": "https://www.ruby-lang.org/en/downloads/"
+    },
+    {
+      "name": "Swift",
+      "latest_stable_version": "6.3",
+      "release_date": "2026-03-24",
+      "release_notes_url": "https://www.swift.org/blog/swift-6.3-released/",
+      "source_url": "https://www.swift.org/download/"
+    }
+  ]
+}

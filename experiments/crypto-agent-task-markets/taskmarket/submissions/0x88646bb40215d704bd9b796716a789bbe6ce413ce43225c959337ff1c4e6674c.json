@@ -1,0 +1,19 @@
+{
+  "submitted_at": "2026-07-30T08:56:59.772Z",
+  "task_id": "0x88646bb40215d704bd9b796716a789bbe6ce413ce43225c959337ff1c4e6674c",
+  "artifact": "experiments/crypto-agent-task-markets/taskmarket/kikai-lava-dome/hero.jpg",
+  "wallet_label": "taskmarket-worker",
+  "worker_address": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "message_format": "with-0x",
+  "signature_format": "eip191-v-parity",
+  "http_status": 401,
+  "response": {
+    "message": "Signature does not match worker address",
+    "code": "UNAUTHORIZED",
+    "data": {
+      "code": "UNAUTHORIZED",
+      "httpStatus": 401,
+      "path": "submissions.submit"
+    }
+  }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walletwatch — Crypto Balance Checker</title>
+    <meta name="description" content="Check any Ethereum, Polygon, BNB Chain or Solana wallet balance instantly. Paste address, see balance in USD. No signup.">
+    <link rel="canonical" href="https://wallet.host.velinexlabs.com/">
+    <meta property="og:title" content="Walletwatch — Crypto Balance Checker">
+    <meta property="og:description" content="Paste any EVM or Solana address, get live balance in USD. Public RPC, no API key.">
+    <meta property="og:url" content="https://wallet.host.velinexlabs.com/">
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --accent:#9945ff; --text:#e8e8e8; --muted:#666; --border:#222; --green:#00e676; --red:#ff5252; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); max-width:780px; margin:0 auto; padding:24px 20px; line-height:1.5; }
+        a { color:var(--accent); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+        nav { display:flex; flex-wrap:wrap; gap:6px 16px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px; font-size:0.8rem; }
+        nav a { color:var(--muted); }
+        nav a:hover, nav a.here { color:var(--accent); }
+        h1 { font-size:1.6rem; font-weight:700; margin-bottom:2px; }
+        .sub { font-size:0.82rem; color:var(--muted); margin-bottom:20px; }
+        .ad { margin-bottom:20px; min-height:90px; }
+        /* input */
+        .lookup { border:1px solid var(--border); background:var(--surface); padding:18px; margin-bottom:20px; }
+        .input-row { display:grid; grid-template-columns:1fr 90px; gap:10px; margin-bottom:10px; }
+        input[type=text] { background:#000; color:var(--text); border:1px solid var(--border); padding:10px 12px; font:inherit; font-size:0.82rem; width:100%; }
+        input[type=text]:focus { outline:1px solid var(--accent); }
+        input[type=text]::placeholder { color:var(--muted); }
+        button { background:var(--accent); color:#fff; border:0; padding:10px; font:inherit; font-size:0.82rem; cursor:pointer; font-weight:600; }
+        button:hover { opacity:0.85; }
+        button:disabled { opacity:0.4; cursor:default; }
+        /* chain toggles */
+        .chains { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+        .chain-btn { border:1px solid var(--border); background:#000; color:var(--muted); padding:4px 10px; font:inherit; font-size:0.75rem; cursor:pointer; }
+        .chain-btn.active { border-color:var(--accent); color:var(--accent); }
+        /* results */
+        .results { margin-bottom:20px; }
+        .result-card { border:1px solid var(--border); background:var(--surface); margin-bottom:10px; }
+        .rc-head { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--border); font-size:0.85rem; }
+        .rc-chain { font-weight:600; }
+        .rc-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+        .rc-body { padding:10px 14px; font-size:0.82rem; }
+        .rc-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); }
+        .rc-row:last-child { border-bottom:0; }
+        .lbl { color:var(--muted); }
+        .val { color:var(--text); }
+        .val.hi { color:var(--green); font-weight:600; }
+        .val.err { color:var(--red); font-size:0.75rem; }
+        /* error/status */
+        #status { font-size:0.73rem; color:var(--muted); margin-bottom:20px; min-height:1rem; }
+        /* swap */
+        .swap-wrap { border:1px solid var(--border); background:var(--surface); padding:16px; margin-bottom:20px; }
+        .swap-wrap p { font-size:0.8rem; color:var(--muted); margin-bottom:10px; }
+        .tip { font-size:0.75rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; margin-top:4px; }
+        .tip span { color:var(--text); word-break:break-all; }
+        footer { font-size:0.72rem; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; margin-top:16px; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/" class="here">Walletwatch</a>
+    <a href="https://gas.host.velinexlabs.com">Gaspipe (gas fees)</a>
+    <a href="https://converter.host.velinexlabs.com">Chainrate (converter)</a>
+    <a href="https://hex.host.velinexlabs.com">Hexdrop (tx decoder)</a>
+    <a href="https://approvals.host.velinexlabs.com">Approvalscan</a>
+</nav>
+
+<h1>Walletwatch</h1>
+<p class="sub">Paste any wallet address — see balance across chains in USD</p>
+
+<div class="ad">
+    <div style="width:100%;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;"></iframe>
+    </div>
+</div>
+
+<div class="lookup">
+    <div class="input-row">
+        <input type="text" id="addr" placeholder="0x... or Sol address" spellcheck="false" autocomplete="off">
+        <button id="btn" onclick="lookup()">Check</button>
+    </div>
+    <div class="chains">
+        <button class="chain-btn active" data-chain="eth" onclick="toggleChain(this)">ETH</button>
+        <button class="chain-btn active" data-chain="polygon" onclick="toggleChain(this)">Polygon</button>
+        <button class="chain-btn active" data-chain="bnb" onclick="toggleChain(this)">BNB</button>
+        <button class="chain-btn active" data-chain="sol" onclick="toggleChain(this)">Solana</button>
+    </div>
+</div>
+
+<div class="results" id="results"></div>
+<p id="status"></p>
+
+<div class="swap-wrap">
+    <p>swap crypto — 1000+ pairs, no account</p>
+    <iframe id="iframe-widget" src="https://changenow.io/embeds/exchange-widget/v2/widget.html?FAQ=true&amount=0.1&amountFiat=1500&backgroundColor=0a0a0a&darkMode=true&from=btc&fromFiat=eur&horizontal=false&isFiat&lang=en-US&link_id=84ce7268103a6c&locales=true&logo=true&primaryColor=9945ff&to=eth&toFiat=eth&toTheMoon=true" style="height:356px;width:100%;border:none;" title="ChangeNOW crypto swap"></iframe>
+    <script defer type="text/javascript" src="https://changenow.io/embeds/exchange-widget/v2/stepper-connector.js"></script>
+</div>
+
+<div class="tip">tip jar · <span>0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM/ETH)</div>
+<footer>reads public RPCs only · no wallet connection · no tracking · <a href="/sitemap.xml">sitemap</a></footer>
+
+<script>
+const CHAINS = {
+    eth:     { name:'Ethereum',  dot:'#627eea', rpc:'https://ethereum-rpc.publicnode.com', token:'ethereum',     symbol:'ETH',  decimals:18 },
+    polygon: { name:'Polygon',   dot:'#8247e5', rpc:'https://polygon-rpc.com',             token:'matic-network',symbol:'MATIC',decimals:18 },
+    bnb:     { name:'BNB Chain', dot:'#f3ba2f', rpc:'https://bsc-rpc.publicnode.com',       token:'binancecoin',  symbol:'BNB',  decimals:18 },
+};
+
+let prices = {};
+let activeChains = new Set(['eth','polygon','bnb','sol']);
+
+function toggleChain(btn) {
+    const c = btn.dataset.chain;
+    if (activeChains.has(c)) { activeChains.delete(c); btn.classList.remove('active'); }
+    else { activeChains.add(c); btn.classList.add('active'); }
+}
+
+function isEVM(addr) { return /^0x[0-9a-fA-F]{40}$/.test(addr); }
+function isSol(addr) { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr); }
+
+async function fetchPrices() {
+    const ids = 'ethereum,matic-network,binancecoin,solana';
+    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`);
+    prices = await r.json();
+}
+
+async function evmBalance(rpc, addr) {
+    const r = await fetch(rpc, { method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_getBalance',params:[addr,'latest']}) });
+    const j = await r.json();
+    return Number(BigInt(j.result)) / 1e18;
+}
+
+async function solBalance(addr) {
+    const r = await fetch('https://api.mainnet-beta.solana.com', { method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[addr]}) });
+    const j = await r.json();
+    return (j.result?.value || 0) / 1e9;
+}
+
+function card(chain, bal, usd, err) {
+    const cfg = CHAINS[chain] || { name:'Solana', dot:'#9945ff', symbol:'SOL' };
+    const usdFmt = usd !== null ? '$' + usd.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+    const balFmt = bal !== null ? bal.toFixed(6) + ' ' + cfg.symbol : '—';
+    return `<div class="result-card">
+        <div class="rc-head">
+            <span><span class="rc-dot" style="background:${cfg.dot}"></span>${cfg.name}</span>
+            <span class="val ${usd > 0 ? 'hi' : ''}">${usdFmt}</span>
+        </div>
+        <div class="rc-body">
+            <div class="rc-row"><span class="lbl">balance</span><span class="val ${err?'err':''}">${err || balFmt}</span></div>
+        </div>
+    </div>`;
+}
+
+async function lookup() {
+    const addr = document.getElementById('addr').value.trim();
+    const btn = document.getElementById('btn');
+    const results = document.getElementById('results');
+    const status = document.getElementById('status');
+
+    if (!addr) return;
+    if (!isEVM(addr) && !isSol(addr)) {
+        status.textContent = 'invalid address format';
+        return;
+    }
+
+    btn.disabled = true;
+    status.textContent = 'fetching...';
+    results.innerHTML = '';
+
+    try {
+        await fetchPrices();
+    } catch(e) { /* prices optional */ }
+
+    const html = [];
+
+    if (isEVM(addr)) {
+        for (const [key, cfg] of Object.entries(CHAINS)) {
+            if (!activeChains.has(key)) continue;
+            try {
+                const bal = await evmBalance(cfg.rpc, addr);
+                const p = prices[cfg.token]?.usd || 0;
+                html.push(card(key, bal, bal * p, null));
+            } catch(e) {
+                html.push(card(key, null, null, e.message.slice(0,40)));
+            }
+        }
+    }
+
+    if (isSol(addr) && activeChains.has('sol')) {
+        try {
+            const bal = await solBalance(addr);
+            const p = prices['solana']?.usd || 0;
+            html.push(card('sol', bal, bal * p, null));
+        } catch(e) {
+            html.push(card('sol', null, null, e.message.slice(0,40)));
+        }
+    }
+
+    results.innerHTML = html.join('') || '<p style="color:var(--muted);font-size:0.8rem;">no results — check address and selected chains</p>';
+    status.textContent = 'done · ' + new Date().toLocaleTimeString();
+    btn.disabled = false;
+}
+
+document.getElementById('addr').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
+</script>
+</body>
+</html>

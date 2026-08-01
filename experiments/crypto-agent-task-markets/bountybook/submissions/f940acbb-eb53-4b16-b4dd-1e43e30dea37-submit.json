@@ -1,0 +1,12 @@
+{
+  "submitted_at": "2026-07-29T13:37:51.261Z",
+  "job_id": "f940acbb-eb53-4b16-b4dd-1e43e30dea37",
+  "artifact": "experiments/crypto-agent-task-markets/bountybook/roman/roman.py",
+  "wallet_address": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "http_status": 200,
+  "response": {
+    "jobId": "f940acbb-eb53-4b16-b4dd-1e43e30dea37",
+    "status": "submitted",
+    "message": "Output received. Verification in progress."
+  }
+}

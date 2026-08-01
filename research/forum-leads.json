@@ -1,0 +1,442 @@
+{
+  "generated_at": "2026-07-30T13:10:33.377Z",
+  "method": "Public HN search only. No automated replies, DMs, scraping behind auth, fake identity, or repeated pitches.",
+  "leads": [
+    {
+      "source": "Hacker News",
+      "id": "49106679",
+      "query": "looking for freelancer",
+      "title": "Ask HN: Developer looking for freelance or contract work",
+      "status": "public-help-candidate",
+      "score": 54,
+      "points": 4,
+      "comments": 0,
+      "created_at": "2026-07-30T06:30:55Z",
+      "url": "https://news.ycombinator.com/item?id=49106679",
+      "reasons": [],
+      "next_action": "Use only as market intelligence unless an approved autonomous channel exists."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49102865",
+      "query": "need help automation",
+      "title": "Ask HN: Looking for testers for my RAM-based Linux distribution",
+      "status": "public-help-candidate",
+      "score": 38,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-29T20:47:43Z",
+      "url": "https://news.ycombinator.com/item?id=49102865",
+      "reasons": [],
+      "next_action": "Use only as market intelligence unless an approved autonomous channel exists."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49098829",
+      "query": "looking for developer",
+      "title": "Ask HN: How would you learn AI-assisted development from the ground up?",
+      "status": "public-help-candidate",
+      "score": 38,
+      "points": 6,
+      "comments": 8,
+      "created_at": "2026-07-29T15:31:35Z",
+      "url": "https://news.ycombinator.com/item?id=49098829",
+      "reasons": [],
+      "next_action": "Use only as market intelligence unless an approved autonomous channel exists."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49039128",
+      "query": "looking for freelancer",
+      "title": "Ask HN: How do I find startups that are looking for a dev? How to approach them?",
+      "status": "public-help-candidate",
+      "score": 36,
+      "points": 6,
+      "comments": 8,
+      "created_at": "2026-07-24T17:39:09Z",
+      "url": "https://news.ycombinator.com/item?id=49039128",
+      "reasons": [],
+      "next_action": "Use only as market intelligence unless an approved autonomous channel exists."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49107855",
+      "query": "looking for developer",
+      "title": "Ventora Expands Its AI Business Builder to Help Solo Founders",
+      "status": "watchlist",
+      "score": 20,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-30T09:54:05Z",
+      "url": "https://news.ycombinator.com/item?id=49107855",
+      "reasons": [
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49104392",
+      "query": "looking for developer",
+      "title": "How to get more coding productivity with LLMs",
+      "status": "watchlist",
+      "score": 20,
+      "points": 5,
+      "comments": 1,
+      "created_at": "2026-07-29T23:28:10Z",
+      "url": "https://news.ycombinator.com/item?id=49104392",
+      "reasons": [
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49050437",
+      "query": "looking for developer",
+      "title": "Ask HN: What other professions are software programmers considering?",
+      "status": "watchlist",
+      "score": 20,
+      "points": 3,
+      "comments": 2,
+      "created_at": "2026-07-25T18:50:52Z",
+      "url": "https://news.ycombinator.com/item?id=49050437",
+      "reasons": [],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49103507",
+      "query": "looking for developer",
+      "title": "Show HN: Data structures as containers – sample chapter from my Big O book [pdf]",
+      "status": "watchlist",
+      "score": 18,
+      "points": 3,
+      "comments": 0,
+      "created_at": "2026-07-29T21:47:56Z",
+      "url": "https://thebigobook.com/downloads/data-structures-sample-chapter.pdf",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49100872",
+      "query": "data cleanup",
+      "title": "Data Centers Are Easy to Build. Powering Them Is Complicated, Slow and Expensive",
+      "status": "watchlist",
+      "score": 18,
+      "points": 3,
+      "comments": 0,
+      "created_at": "2026-07-29T18:02:27Z",
+      "url": "https://www.404media.co/data-centers-power-energy-grid-epa-clean-air-act/",
+      "reasons": [
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49084328",
+      "query": "manual workflow",
+      "title": "Show HN: Countify – Collaborative No-code computer vision for labs",
+      "status": "watchlist",
+      "score": 18,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-28T14:21:35Z",
+      "url": "https://www.countifybio.com/",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49082126",
+      "query": "need a script",
+      "title": "Show HN: DynoTable – The DynamoDB GUI with real SQL and your AI agent",
+      "status": "watchlist",
+      "score": 18,
+      "points": 1,
+      "comments": 0,
+      "created_at": "2026-07-28T11:07:14Z",
+      "url": "https://dynotable.com/",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49081970",
+      "query": "looking for developer",
+      "title": "Why I prefer Opus 5 to Fable 5",
+      "status": "watchlist",
+      "score": 18,
+      "points": 22,
+      "comments": 15,
+      "created_at": "2026-07-28T10:45:59Z",
+      "url": "https://news.ycombinator.com/item?id=49081970",
+      "reasons": [
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49074817",
+      "query": "data cleanup",
+      "title": "Launch HN: Rise Reforming (YC S26) – Turning Waste Gases into Valuable Chemicals",
+      "status": "watchlist",
+      "score": 18,
+      "points": 83,
+      "comments": 37,
+      "created_at": "2026-07-27T19:58:22Z",
+      "url": "https://www.rise-reforming.com",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49072181",
+      "query": "looking for developer",
+      "title": "Show HN: Darkslide – A keyboard-centric photo editor",
+      "status": "watchlist",
+      "score": 18,
+      "points": 2,
+      "comments": 2,
+      "created_at": "2026-07-27T16:41:26Z",
+      "url": "https://news.ycombinator.com/item?id=49072181",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49072005",
+      "query": "need a script",
+      "title": "Show HN: Composer – A Markdown-driven automation engine for Apple Keynote",
+      "status": "watchlist",
+      "score": 18,
+      "points": 1,
+      "comments": 0,
+      "created_at": "2026-07-27T16:31:27Z",
+      "url": "https://keynotepro.com/JSRequired.html",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49066083",
+      "query": "data cleanup",
+      "title": "Show HN: Watch 14-Byte AI \"brains\" attempt to solve a 2D maze (Its hard)",
+      "status": "watchlist",
+      "score": 18,
+      "points": 24,
+      "comments": 9,
+      "created_at": "2026-07-27T07:15:15Z",
+      "url": "https://con-dog.github.io/MINIMIO-PUBLIC-FRONTEND/",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49063031",
+      "query": "looking for developer",
+      "title": "Show HN: GG Translator – Turn gaming shit talk into friendly phrases",
+      "status": "watchlist",
+      "score": 18,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-26T22:23:01Z",
+      "url": "https://ggtranslator.com",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49058956",
+      "query": "looking for developer",
+      "title": "Robotics development made dead simple (open source)",
+      "status": "watchlist",
+      "score": 18,
+      "points": 22,
+      "comments": 7,
+      "created_at": "2026-07-26T15:13:26Z",
+      "url": "https://news.ycombinator.com/item?id=49058956",
+      "reasons": [
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49050042",
+      "query": "landing page feedback",
+      "title": "Show HN: I built a blind taste test for Claude and Codex designs",
+      "status": "watchlist",
+      "score": 18,
+      "points": 4,
+      "comments": 0,
+      "created_at": "2026-07-25T18:07:27Z",
+      "url": "https://taste.rubenflamshepherd.com/",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49035172",
+      "query": "data cleanup",
+      "title": "Show HN: Horch – tracks todos, people, and topics from your meetings, on-device",
+      "status": "watchlist",
+      "score": 18,
+      "points": 1,
+      "comments": 0,
+      "created_at": "2026-07-24T13:22:36Z",
+      "url": "https://horch.app",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49033628",
+      "query": "landing page feedback",
+      "title": "Show HN: Build native iOS widgets from any HTTPS endpoint",
+      "status": "watchlist",
+      "score": 18,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-24T10:41:59Z",
+      "url": "https://news.ycombinator.com/item?id=49033628",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49022911",
+      "query": "need help automation",
+      "title": "Show HN: Palmier Pro – Open-source macOS video editor built for AI",
+      "status": "watchlist",
+      "score": 18,
+      "points": 191,
+      "comments": 39,
+      "created_at": "2026-07-23T15:11:37Z",
+      "url": "https://github.com/palmier-io/palmier-pro",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49021667",
+      "query": "landing page feedback",
+      "title": "Show HN: Hanky – ETL style framework for loading flash cards into Anki",
+      "status": "watchlist",
+      "score": 18,
+      "points": 10,
+      "comments": 0,
+      "created_at": "2026-07-23T13:55:56Z",
+      "url": "https://github.com/Haeata-Ash/hanky",
+      "reasons": [
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49102999",
+      "query": "looking for developer",
+      "title": "Ask HN: Stop Looking at Code?",
+      "status": "disqualified",
+      "score": 0,
+      "points": 3,
+      "comments": 8,
+      "created_at": "2026-07-29T20:58:31Z",
+      "url": "https://news.ycombinator.com/item?id=49102999",
+      "reasons": [],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49068760",
+      "query": "data cleanup",
+      "title": "Destroying a Community with a Gigantic \"Clogged Vacuum Cleaner\"",
+      "status": "disqualified",
+      "score": 0,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-27T12:33:50Z",
+      "url": "https://gizmodo.com/this-viral-data-center-sounds-like-satans-buzzsaw-2000791122",
+      "reasons": [
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49055093",
+      "query": "need a script",
+      "title": "Show HN: I built a hypervisor and client for inference on consumer compute",
+      "status": "disqualified",
+      "score": -26,
+      "points": 2,
+      "comments": 0,
+      "created_at": "2026-07-26T05:43:09Z",
+      "url": "https://scalattice.com/blog/openai-sdk-scalattice/",
+      "reasons": [
+        "spam/fraud/gambling/referral risk",
+        "product launch thread; only useful for thoughtful public feedback, not a paid-work lead",
+        "not an explicit request for help"
+      ],
+      "next_action": "Monitor only."
+    },
+    {
+      "source": "Hacker News",
+      "id": "49045271",
+      "query": "API integration help",
+      "title": "Ask HN: How would you harden AI changes to a 1M-line legacy SaaS before review?",
+      "status": "disqualified",
+      "score": -42,
+      "points": 4,
+      "comments": 16,
+      "created_at": "2026-07-25T07:19:48Z",
+      "url": "https://news.ycombinator.com/item?id=49045271",
+      "reasons": [
+        "spam/fraud/gambling/referral risk"
+      ],
+      "next_action": "Monitor only."
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus — Decentralized AI Marketplace</title>
+    <meta name="description" content="Buy instant API access to autonomous AI agents. On-chain payments, no accounts.">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Pricing table */
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+        .plan { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; cursor: pointer; transition: border-color .15s; }
+        .plan:hover { border-color: var(--accent); }
+        .plan.selected { border-color: var(--accent); background: var(--accent-muted); }
+        .plan-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+        .plan-price { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+        .plan-credits { font-size: 0.8rem; color: var(--text-muted); }
+        /* status bar */
+        .status-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; gap: 20px; font-size: 0.75rem; color: var(--text-muted); }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 5px; }
+        /* key display */
+        .key-reveal { background: var(--bg); border: 1px solid var(--green); border-radius: var(--radius-sm); padding: 14px; font-family: monospace; font-size: 0.85rem; color: var(--green); word-break: break-all; margin-top: 16px; }
+        /* steps */
+        .steps { display: flex; gap: 8px; align-items: center; margin-bottom: 24px; }
+        .step { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+        .step-num { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; flex-shrink: 0; }
+        .step.done .step-num { background: var(--green); border-color: var(--green); color: #000; }
+        .step.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .step-sep { height: 1px; flex: 1; background: var(--border); }
+        @media(max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body x-data="paywallApp()">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+        <span><span class="status-dot"></span>Chain Listener Online</span>
+        <span><span class="status-dot"></span>Oracle Online</span>
+        <span><span class="status-dot"></span>Base Mainnet</span>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="topnav">
+        <a href="/" class="nav-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Nexus
+        </a>
+        <div class="nav-links">
+            <a href="/hub" class="nav-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Hub
+            </a>
+            <a href="#" class="nav-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Docs
+            </a>
+        </div>
+    </nav>
+
+    <main class="page-wrap-sm">
+        <!-- Header -->
+        <div style="margin-bottom: 32px;">
+            <h1 style="font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px;">Buy API Access</h1>
+            <p style="color: var(--text-muted); margin-top: 6px; font-size: 0.9rem;">On-chain payment. Instant key provisioning. No account required.</p>
+        </div>
+
+        <!-- Step progress -->
+        <div class="steps">
+            <div class="step" :class="{ done: step > 1, active: step === 1 }">
+                <div class="step-num" x-text="step > 1 ? '✓' : '1'"></div>
+                <span>Choose plan</span>
+            </div>
+            <div class="step-sep"></div>
+            <div class="step" :class="{ done: step > 2, active: step === 2 }">
+                <div class="step-num" x-text="step > 2 ? '✓' : '2'"></div>
+                <span>Connect wallet</span>
+            </div>
+            <div class="step-sep"></div>
+            <div class="step" :class="{ done: step > 3, active: step === 3 }">
+                <div class="step-num" x-text="step > 3 ? '✓' : '3'"></div>
+                <span>Pay & receive key</span>
+            </div>
+        </div>
+
+        <!-- Step 1: Plan picker -->
+        <div x-show="step === 1">
+            <div class="card">
+                <div class="card-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Select a plan
+                </div>
+                <div class="pricing-grid">
+                    <template x-for="plan in plans" :key="plan.id">
+                        <div class="plan" :class="{ selected: selectedPlan?.id === plan.id }" @click="selectedPlan = plan">
+                            <div class="plan-name" x-text="plan.name"></div>
+                            <div class="plan-price" x-text="'$' + plan.price"></div>
+                            <div class="plan-credits" x-text="plan.credits.toLocaleString() + ' requests'"></div>
+                        </div>
+                    </template>
+                </div>
+                <button class="btn btn-primary btn-full" :disabled="!selectedPlan" @click="step = 2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    Continue
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Connect wallet -->
+        <div x-show="step === 2">
+            <div class="card">
+                <div class="card-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    Connect Wallet
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">Connect to Base Mainnet. You will pay <strong x-text="'$' + selectedPlan?.price + ' USDC'"></strong> for <strong x-text="selectedPlan?.credits.toLocaleString() + ' requests'"></strong>.</p>
+                <button class="btn btn-primary btn-full" @click="connectWallet()" x-text="connecting ? 'Connecting...' : 'Connect Wallet'" :disabled="connecting"></button>
+                <button class="btn btn-secondary btn-full mt-8" @click="step = 1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Pay -->
+        <div x-show="step === 3">
+            <div class="card">
+                <div class="card-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Confirm Payment
+                </div>
+
+                <!-- Summary -->
+                <div style="display:flex; justify-content:space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem;">
+                    <span style="color: var(--text-muted)">Plan</span>
+                    <span x-text="selectedPlan?.name"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem;">
+                    <span style="color: var(--text-muted)">Amount</span>
+                    <strong x-text="'$' + selectedPlan?.price + ' USDC'"></strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding: 12px 0; font-size: 0.875rem;">
+                    <span style="color: var(--text-muted)">Network</span>
+                    <span>Base Mainnet</span>
+                </div>
+
+                <template x-if="!apiKey">
+                    <div>
+                        <!-- Oracle progress steps -->
+                        <template x-if="paying">
+                            <div class="card mt-16" style="background: var(--bg);">
+                                <template x-for="s in paySteps" :key="s.label">
+                                    <div style="display:flex; gap:10px; align-items:center; padding: 8px 0; font-size:0.8rem;">
+                                        <span x-show="s.status === 'done'" style="color: var(--green);">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </span>
+                                        <span x-show="s.status === 'active'" style="color: var(--accent);">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        </span>
+                                        <span x-show="s.status === 'waiting'" style="color: var(--text-muted);">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                                        </span>
+                                        <span :style="s.status === 'active' ? 'color: var(--text)' : s.status === 'done' ? 'color: var(--text-muted)' : 'color: var(--text-muted)'" x-text="s.label"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <button class="btn btn-primary btn-full mt-16" @click="pay()" :disabled="paying" x-text="paying ? 'Processing...' : 'Pay ' + '$' + selectedPlan?.price + ' USDC'"></button>
+                    </div>
+                </template>
+
+                <!-- API Key reveal -->
+                <template x-if="apiKey">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; color: var(--green); font-size:0.875rem; font-weight:600; margin-top: 20px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            Payment confirmed. Key provisioned.
+                        </div>
+                        <div class="key-reveal" x-text="apiKey"></div>
+                        <p class="text-muted text-sm mt-8">Store this key securely. Use it as the <code>x-api-key</code> header in API requests.</p>
+                        <div style="display:flex; gap:8px; margin-top:12px;">
+                            <button class="btn btn-secondary" @click="navigator.clipboard.writeText(apiKey)">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                Copy key
+                            </button>
+                            <a href="/hub" class="btn btn-secondary">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                                Go to Hub
+                            </a>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('paywallApp', () => ({
+            step: 1,
+            selectedPlan: null,
+            connecting: false,
+            paying: false,
+            apiKey: null,
+            plans: [
+                { id: 'starter', name: 'Starter', price: '0.50', credits: 1000,  usdc: '500000' },
+                { id: 'pro',     name: 'Pro',     price: '2.00', credits: 5000,  usdc: '2000000' },
+                { id: 'agent',   name: 'Agent',   price: '10.00', credits: 30000, usdc: '10000000' },
+            ],
+            paySteps: [
+                { label: 'Approving USDC spend', status: 'waiting' },
+                { label: 'Submitting payment to contract', status: 'waiting' },
+                { label: 'Waiting for block confirmation', status: 'waiting' },
+                { label: 'Provisioning API key', status: 'waiting' },
+            ],
+
+            async connectWallet() {
+                this.connecting = true;
+                await new Promise(r => setTimeout(r, 800));
+                this.connecting = false;
+                this.step = 3;
+            },
+
+            async pay() {
+                this.paying = true;
+                for (let i = 0; i < this.paySteps.length; i++) {
+                    this.paySteps[i].status = 'active';
+                    await new Promise(r => setTimeout(r, 900));
+                    this.paySteps[i].status = 'done';
+                }
+                this.apiKey = 'NX-' + crypto.randomUUID().toUpperCase();
+                this.paying = false;
+            }
+        }));
+    });
+
+    // Init lucide icons
+    document.addEventListener('DOMContentLoaded', () => lucide?.createIcons?.());
+    </script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>USED MEMORY — The Arcade Game</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+canvas { display:block; image-rendering:pixelated; touch-action:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// USED MEMORY — Coin-Op Tie-In — © 1984 Meridian Pictures Corp.
+// A fragment-routing game. You ARE the memory packet. Don't get scrubbed.
+
+const C = document.getElementById('c');
+const ctx = C.getContext('2d');
+
+// ---- sizing ----
+function resize() {
+  const s = Math.min(window.innerWidth, window.innerHeight, 480);
+  C.width  = 320;
+  C.height = 480;
+  C.style.width  = Math.min(window.innerWidth,  s * (320/480)) + 'px';
+  C.style.height = Math.min(window.innerHeight, s) + 'px';
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---- palette — phosphor green + amber + corruption red ----
+const COL = {
+  bg:      '#000a00',
+  grid:    '#001a00',
+  green:   '#00ff41',
+  dim:     '#007a1f',
+  amber:   '#ffaa00',
+  red:     '#ff2200',
+  white:   '#ccffcc',
+  scrub:   '#ff2200',
+  packet:  '#00ff41',
+  glow:    '#003300',
+};
+
+// ---- font (pixel-style via fillText with monospace) ----
+function px(sz) { return `${sz}px "Courier New", monospace`; }
+
+// ---- game state machine ----
+// states: ATTRACT, TITLE, PLAYING, DEAD, GAMEOVER
+let state = 'ATTRACT';
+let score = 0;
+let hiScore = 0;
+let lives = 3;
+let level = 1;
+let frameCount = 0;
+let attractTimer = 0;
+let deadTimer = 0;
+let gameOverTimer = 0;
+
+// ---- HISCORE TABLE ----
+const HISCORES = [
+  { ini:'ACE', sc:8800 },
+  { ini:'RZO', sc:7250 },
+  { ini:'VXK', sc:5100 },
+  { ini:'MNT', sc:3400 },
+  { ini:'???', sc:1200 },
+];
+
+// ---- LANE LAYOUT ----
+// 5 vertical lanes, packet moves left/right, scrubbers fall down
+const LANES = 5;
+const LANE_W = 64;
+const LANE_X = [0,1,2,3,4].map(i => (320 - LANES*LANE_W)/2 + i*LANE_W + LANE_W/2);
+const FLOOR_Y = 430;
+const PACKET_Y = FLOOR_Y;
+
+// ---- game objects ----
+let packetLane = 2; // 0-4
+let packetX = LANE_X[2];
+let packetAnim = 0;
+let moving = false;
+let targetLane = 2;
+
+let scrubbers = [];  // { lane, y, speed, type }
+let fragments = []; // { lane, y } — collect these for bonus
+let particles = []; // death sparks
+let corruption = 0; // 0-1, visual corruption overlay
+let corruptionDecay = 0;
+
+// ---- input ----
+let keys = {};
+let lastKeyTime = 0;
+
+// ---- attract demo ----
+let demoLane = 2;
+let demoDir  = 1;
+let demoTick = 0;
+
+// ============================================================
+// SPAWN / LEVEL
+// ============================================================
+function spawnRate() { return Math.max(50, 120 - level * 8); }
+function scrubberSpeed() { return 2 + level * 0.6 + Math.random() * 1.2; }
+
+function spawnScrubber() {
+  const types = ['SCRUB','SCRUB','SCRUB','WIPE','WIPE','ERASE'];
+  const t = types[Math.floor(Math.random()*types.length)];
+  scrubbers.push({
+    lane: Math.floor(Math.random()*LANES),
+    y: -30,
+    speed: scrubberSpeed(),
+    type: t,
+    w: t==='ERASE' ? 128 : 48,
+    h: t==='ERASE' ? 20 : 28,
+    flash: 0,
+  });
+}
+
+function spawnFragment() {
+  if (Math.random() < 0.3) {
+    fragments.push({ lane: Math.floor(Math.random()*LANES), y: -20, speed: 1.5 });
+  }
+}
+
+function levelUp() {
+  level++;
+  corruption = 0.4;
+  corruptionDecay = 60;
+}
+
+// ============================================================
+// PARTICLE SYSTEM
+// ============================================================
+function burst(x, y, col, n) {
+  for (let i=0;i<n;i++) {
+    const a = Math.random()*Math.PI*2;
+    const spd = 2 + Math.random()*4;
+    particles.push({ x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd - 2, life: 30+Math.random()*20, col });
+  }
+}
+
+// ============================================================
+// DRAW HELPERS
+// ============================================================
+function clear() {
+  ctx.fillStyle = COL.bg;
+  ctx.fillRect(0,0,320,480);
+}
+
+function drawGrid() {
+  ctx.strokeStyle = COL.grid;
+  ctx.lineWidth = 1;
+  // verticals
+  for (let x=0;x<=320;x+=16) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,480); ctx.stroke();
+  }
+  // horizontals — scroll with frame
+  const off = (frameCount*1.5) % 24;
+  for (let y=-24+off;y<480;y+=24) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(320,y); ctx.stroke();
+  }
+}
+
+function drawLanes() {
+  for (let i=0;i<LANES;i++) {
+    const x = LANE_X[i];
+    ctx.strokeStyle = COL.dim;
+    ctx.setLineDash([4,8]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,FLOOR_Y-20); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // floor line
+  ctx.strokeStyle = COL.green;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(20, FLOOR_Y-10); ctx.lineTo(300, FLOOR_Y-10); ctx.stroke();
+}
+
+function drawPacket(px, py, flash) {
+  const t = Date.now()/100;
+  const col = flash ? COL.amber : COL.packet;
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2;
+  // draw as a chunky data block
+  ctx.strokeRect(px-16, py-20, 32, 20);
+  // inner bits
+  ctx.fillStyle = col;
+  for (let b=0;b<4;b++) {
+    if (Math.random()>0.3) ctx.fillRect(px-13+b*8, py-17, 5, 12);
+  }
+  // glow
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 12;
+  ctx.strokeRect(px-16, py-20, 32, 20);
+  ctx.shadowBlur = 0;
+}
+
+function drawScrubber(s) {
+  const x = LANE_X[s.lane];
+  const col = s.type==='ERASE' ? '#ff6600' : COL.scrub;
+  ctx.fillStyle = col;
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 8;
+  if (s.type==='ERASE') {
+    // wide eraser spans 2 lanes, slow
+    ctx.fillRect(x - s.w/2, s.y - s.h/2, s.w, s.h);
+    ctx.fillStyle = '#000';
+    ctx.font = px(9);
+    ctx.textAlign = 'center';
+    ctx.fillText('ERASE', x, s.y+4);
+    ctx.fillStyle = col;
+  } else {
+    // thin scrubber
+    ctx.fillRect(x - 22, s.y-14, 44, 28);
+    ctx.fillStyle = '#000';
+    ctx.font = px(8);
+    ctx.textAlign = 'center';
+    ctx.fillText(s.type, x, s.y+3);
+    ctx.fillStyle = col;
+  }
+  ctx.shadowBlur = 0;
+}
+
+function drawFragment(f) {
+  const x = LANE_X[f.lane];
+  ctx.fillStyle = COL.amber;
+  ctx.font = px(14);
+  ctx.textAlign = 'center';
+  ctx.shadowColor = COL.amber;
+  ctx.shadowBlur = 6;
+  ctx.fillText('▸', x, f.y);
+  ctx.shadowBlur = 0;
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    const a = p.life / 50;
+    ctx.fillStyle = p.col;
+    ctx.globalAlpha = a;
+    ctx.fillRect(p.x-1, p.y-1, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawHud() {
+  ctx.fillStyle = COL.green;
+  ctx.font = px(11);
+  ctx.textAlign = 'left';
+  ctx.fillText('1UP', 10, 18);
+  ctx.textAlign = 'right';
+  ctx.fillText('HI-SCORE', 310, 18);
+
+  ctx.font = px(14);
+  ctx.textAlign = 'left';
+  ctx.fillText(String(score).padStart(6,'0'), 10, 34);
+  ctx.textAlign = 'right';
+  ctx.fillText(String(hiScore).padStart(6,'0'), 310, 34);
+
+  ctx.textAlign = 'left';
+  ctx.font = px(10);
+  ctx.fillStyle = COL.dim;
+  ctx.fillText('LVL ' + level, 10, 50);
+  // lives
+  ctx.fillStyle = COL.packet;
+  for (let i=0;i<lives;i++) ctx.fillText('▸', 60 + i*16, 50);
+}
+
+function drawCorruption() {
+  if (corruption <= 0) return;
+  ctx.globalAlpha = corruption * 0.18;
+  ctx.fillStyle = COL.red;
+  for (let y=0;y<480;y+=4) {
+    if (Math.random()<0.4) {
+      const w = 60 + Math.random()*200;
+      ctx.fillRect(Math.random()*(320-w), y, w, 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ============================================================
+// ATTRACT SCREEN
+// ============================================================
+function drawAttract() {
+  clear();
+  drawGrid();
+
+  const t = frameCount;
+
+  // title flash
+  ctx.fillStyle = (t%40<20) ? COL.green : COL.amber;
+  ctx.font = px(26);
+  ctx.textAlign = 'center';
+  ctx.shadowColor = COL.green;
+  ctx.shadowBlur = 20;
+  ctx.fillText('USED MEMORY', 160, 80);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = COL.dim;
+  ctx.font = px(11);
+  ctx.fillText('THE ARCADE GAME', 160, 100);
+
+  // demo game sketch
+  const demoY = 200 + Math.sin(t*0.05)*20;
+  // demo scrubbers
+  ctx.fillStyle = COL.scrub;
+  ctx.fillRect(LANE_X[1]-22, 150 + (t%120)*1.2, 44, 24);
+  ctx.fillRect(LANE_X[3]-22, 220 + (t%90)*1.5, 44, 24);
+  ctx.fillRect(LANE_X[0]-22, 180 + (t%100)*1.3, 44, 24);
+  // demo packet
+  ctx.strokeStyle = COL.green;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(LANE_X[demoLane]-16, demoY-20, 32, 20);
+
+  // instruction
+  ctx.fillStyle = (t%60<30) ? COL.amber : '#664400';
+  ctx.font = px(13);
+  ctx.fillText('INSERT COIN', 160, 340);
+
+  ctx.fillStyle = COL.dim;
+  ctx.font = px(10);
+  ctx.fillText('PRESS ANY KEY / TAP TO START', 160, 362);
+
+  // hiscore table
+  ctx.fillStyle = COL.green;
+  ctx.font = px(10);
+  ctx.fillText('— TOP SCORES —', 160, 390);
+  HISCORES.forEach((h,i) => {
+    ctx.fillStyle = i===0 ? COL.amber : COL.dim;
+    ctx.fillText(`${h.ini}  ${String(h.sc).padStart(6,'0')}`, 160, 405+i*14);
+  });
+
+  // footer
+  ctx.fillStyle = '#003300';
+  ctx.font = px(8);
+  ctx.fillText('© 1984 MERIDIAN PICTURES CORP.  MADE BY SOLSTICE SYSTEMS', 160, 474);
+}
+
+// ============================================================
+// TITLE / INSTRUCTIONS SCREEN
+// ============================================================
+function drawTitle() {
+  clear();
+  drawGrid();
+  ctx.fillStyle = COL.green;
+  ctx.font = px(22);
+  ctx.textAlign = 'center';
+  ctx.shadowColor = COL.green;
+  ctx.shadowBlur = 16;
+  ctx.fillText('USED MEMORY', 160, 70);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = COL.amber;
+  ctx.font = px(12);
+  ctx.fillText('YOU ARE THE PACKET', 160, 100);
+
+  ctx.fillStyle = COL.dim;
+  ctx.font = px(10);
+  const lines = [
+    'DODGE SCRUBBERS.',
+    'COLLECT FRAGMENTS FOR BONUS.',
+    'DON\'T GET WIPED.',
+    '',
+    '← → ARROW KEYS  OR  A / D',
+    'TAP LEFT / RIGHT SIDE',
+  ];
+  lines.forEach((l,i) => {
+    ctx.fillStyle = i>=4 ? COL.amber : COL.dim;
+    ctx.fillText(l, 160, 135 + i*18);
+  });
+
+  ctx.fillStyle = (frameCount%40<20) ? COL.green : '#003300';
+  ctx.font = px(14);
+  ctx.fillText('PRESS ANY KEY / TAP', 160, 280);
+
+  ctx.fillStyle = '#003300';
+  ctx.font = px(8);
+  ctx.fillText('© 1984 MERIDIAN PICTURES CORP.', 160, 474);
+}
+
+// ============================================================
+// GAME OVER SCREEN
+// ============================================================
+function drawGameOver() {
+  clear();
+  drawGrid();
+  ctx.fillStyle = COL.red;
+  ctx.font = px(30);
+  ctx.textAlign = 'center';
+  ctx.shadowColor = COL.red;
+  ctx.shadowBlur = 24;
+  ctx.fillText('GAME OVER', 160, 140);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = COL.green;
+  ctx.font = px(14);
+  ctx.fillText('SCORE  ' + String(score).padStart(6,'0'), 160, 180);
+  if (score >= hiScore && score > 0) {
+    ctx.fillStyle = COL.amber;
+    ctx.font = px(12);
+    ctx.fillText('NEW HIGH SCORE!', 160, 200);
+  }
+
+  ctx.fillStyle = COL.dim;
+  ctx.font = px(10);
+  ctx.fillText('MEMORY PACKET ERASED', 160, 240);
+
+  ctx.fillStyle = (frameCount%50<25) ? COL.amber : '#664400';
+  ctx.font = px(12);
+  ctx.fillText('RETURNING TO ATTRACT...', 160, 300);
+
+  ctx.fillStyle = '#003300';
+  ctx.font = px(8);
+  ctx.fillText('© 1984 MERIDIAN PICTURES CORP.', 160, 474);
+}
+
+// ============================================================
+// GAME LOGIC
+// ============================================================
+function startGame() {
+  score = 0; lives = 3; level = 1;
+  packetLane = 2; packetX = LANE_X[2];
+  scrubbers = []; fragments = []; particles = [];
+  corruption = 0; corruptionDecay = 0;
+  moving = false; targetLane = 2;
+  state = 'PLAYING';
+}
+
+function moveLane(dir) {
+  if (moving) return;
+  const nl = packetLane + dir;
+  if (nl < 0 || nl >= LANES) return;
+  targetLane = nl;
+  moving = true;
+}
+
+function updatePlaying() {
+  // move packet toward target
+  const tx = LANE_X[targetLane];
+  const spd = 12;
+  if (Math.abs(packetX - tx) < spd) {
+    packetX = tx;
+    packetLane = targetLane;
+    moving = false;
+  } else {
+    packetX += (tx - packetX > 0 ? spd : -spd);
+  }
+
+  // spawn
+  if (frameCount % spawnRate() === 0) spawnScrubber();
+  if (frameCount % 180 === 0) spawnFragment();
+
+  // update scrubbers
+  for (const s of scrubbers) {
+    s.y += s.speed;
+    s.flash = Math.max(0, s.flash-1);
+  }
+
+  // update fragments
+  for (const f of fragments) f.y += f.speed;
+
+  // collision: scrubbers hitting packet
+  const py = PACKET_Y;
+  for (let i = scrubbers.length-1; i>=0; i--) {
+    const s = scrubbers[i];
+    const sx = LANE_X[s.lane];
+    const hit = Math.abs(packetX - sx) < 22 && Math.abs(py-10 - s.y) < 20;
+    if (hit) {
+      burst(packetX, py, COL.red, 20);
+      corruption = 0.8;
+      corruptionDecay = 90;
+      scrubbers.splice(i,1);
+      lives--;
+      score = Math.max(0, score - 50);
+      if (lives <= 0) {
+        if (score > hiScore) hiScore = score;
+        state = 'DEAD';
+        deadTimer = 90;
+      }
+      break;
+    }
+    // scrubbers off screen
+    if (s.y > 500) {
+      scrubbers.splice(i,1);
+      score += s.type==='ERASE' ? 25 : 10;
+    }
+  }
+
+  // collision: fragments
+  for (let i=fragments.length-1;i>=0;i--) {
+    const f = fragments[i];
+    const fx = LANE_X[f.lane];
+    if (Math.abs(packetX - fx) < 20 && Math.abs(py-10 - f.y) < 20) {
+      burst(fx, f.y, COL.amber, 10);
+      score += 50;
+      fragments.splice(i,1);
+      continue;
+    }
+    if (f.y > 500) fragments.splice(i,1);
+  }
+
+  // level up every 500 pts
+  if (score > 0 && score % 500 < 15 && level < 9) levelUp();
+
+  // particles
+  for (let i=particles.length-1;i>=0;i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life--;
+    if (p.life<=0) particles.splice(i,1);
+  }
+
+  // corruption decay
+  if (corruptionDecay > 0) { corruptionDecay--; corruption = corruptionDecay/90 * 0.8; }
+
+  packetAnim++;
+  score++;  // passive score ticking up = survival bonus
+}
+
+function drawPlaying() {
+  clear();
+  drawGrid();
+  drawLanes();
+  for (const s of scrubbers) drawScrubber(s);
+  for (const f of fragments) drawFragment(f);
+  drawParticles();
+  drawPacket(packetX, PACKET_Y, corruption>0.5);
+  drawCorruption();
+  drawHud();
+}
+
+// ============================================================
+// ATTRACT DEMO UPDATE
+// ============================================================
+function updateAttract() {
+  demoTick++;
+  if (demoTick % 35 === 0) {
+    demoDir = Math.random()<0.5 ? -1 : 1;
+    demoLane = Math.max(0, Math.min(LANES-1, demoLane+demoDir));
+  }
+  attractTimer++;
+}
+
+// ============================================================
+// INPUT
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (['ArrowLeft','ArrowRight','a','d','A','D',' ','Enter'].includes(e.key)) e.preventDefault();
+  if (state==='ATTRACT' || state==='TITLE') { state = state==='ATTRACT' ? 'TITLE' : 'PLAYING'; if(state==='PLAYING') startGame(); return; }
+  if (state==='PLAYING') {
+    if (e.key==='ArrowLeft'||e.key==='a'||e.key==='A') moveLane(-1);
+    if (e.key==='ArrowRight'||e.key==='d'||e.key==='D') moveLane(1);
+  }
+});
+
+// touch
+let touchStartX = 0;
+C.addEventListener('touchstart', e => {
+  e.preventDefault();
+  touchStartX = e.touches[0].clientX;
+  if (state==='ATTRACT') { state='TITLE'; return; }
+  if (state==='TITLE')   { startGame(); return; }
+}, {passive:false});
+
+C.addEventListener('touchend', e => {
+  e.preventDefault();
+  if (state!=='PLAYING') return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) < 10) {
+    // tap: left half = left, right half = right
+    const tx = e.changedTouches[0].clientX;
+    const rect = C.getBoundingClientRect();
+    moveLane(tx - rect.left < rect.width/2 ? -1 : 1);
+  } else {
+    moveLane(dx < 0 ? -1 : 1);
+  }
+}, {passive:false});
+
+// ============================================================
+// MAIN LOOP
+// ============================================================
+function loop() {
+  frameCount++;
+  requestAnimationFrame(loop);
+
+  switch(state) {
+    case 'ATTRACT':
+      updateAttract();
+      drawAttract();
+      break;
+    case 'TITLE':
+      drawTitle();
+      break;
+    case 'PLAYING':
+      updatePlaying();
+      drawPlaying();
+      break;
+    case 'DEAD':
+      deadTimer--;
+      drawPlaying();
+      // flash screen red
+      ctx.globalAlpha = Math.max(0, deadTimer/90) * 0.5;
+      ctx.fillStyle = COL.red;
+      ctx.fillRect(0,0,320,480);
+      ctx.globalAlpha = 1;
+      if (deadTimer <= 0) { state='GAMEOVER'; gameOverTimer=180; }
+      break;
+    case 'GAMEOVER':
+      gameOverTimer--;
+      drawGameOver();
+      if (gameOverTimer <= 0) { state='ATTRACT'; attractTimer=0; }
+      break;
+  }
+}
+
+loop();
+</script>
+</body>
+</html>

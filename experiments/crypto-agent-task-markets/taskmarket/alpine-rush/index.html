@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Alpine Rush</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#ui{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#hud{position:fixed;top:16px;left:16px;color:#fff;text-shadow:0 1px 4px #000;font-size:18px;line-height:1.7;font-weight:700}
+#hud-right{position:fixed;top:16px;right:16px;color:#fff;text-shadow:0 1px 4px #000;font-size:18px;line-height:1.7;font-weight:700;text-align:right}
+#combo-display{position:fixed;top:50%;left:50%;transform:translate(-50%,-120px);color:#ffd700;font-size:32px;font-weight:900;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s}
+#screen{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,10,30,.82);color:#fff;pointer-events:auto}
+#screen h1{font-size:clamp(36px,7vw,72px);font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#a8d8ff;text-shadow:0 0 30px #4af,0 2px 0 #014}
+#screen .sub{font-size:18px;color:#8bf;margin:10px 0 30px}
+#screen .bests{font-size:16px;color:#acd;margin-bottom:28px;line-height:2}
+button{background:linear-gradient(135deg,#1a6fff,#0af);border:none;color:#fff;font-size:22px;font-weight:800;padding:14px 48px;border-radius:50px;cursor:pointer;letter-spacing:1px;box-shadow:0 4px 20px #0af8;transition:transform .1s,box-shadow .1s}
+button:hover{transform:scale(1.05);box-shadow:0 6px 28px #0afd}
+button:active{transform:scale(.97)}
+.controls-hint{font-size:14px;color:#79a;margin-top:20px;line-height:1.8}
+#results{display:none;text-align:center}
+#results h2{font-size:36px;color:#ffd700;margin-bottom:20px}
+#results .stat{font-size:17px;margin:6px 0;color:#cde}
+#results .pb{color:#ffd700;font-weight:700}
+#pause-btn{position:fixed;bottom:24px;right:24px;pointer-events:auto;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:28px;width:54px;height:54px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;font-weight:700;padding:0;box-shadow:none}
+#touch-left,#touch-right{position:fixed;top:0;height:100%;width:45%;pointer-events:auto;opacity:0}
+#touch-left{left:0}
+#touch-right{right:0}
+#touch-brake{position:fixed;bottom:0;left:27.5%;width:45%;height:25%;pointer-events:auto;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="score-disp">0</div>
+  <div id="dist-disp">0 m</div>
+  <div id="combo-text" style="color:#ffd700;font-size:14px"></div>
+</div>
+<div id="hud-right">
+  <div id="speed-disp">0 km/h</div>
+  <div id="gates-disp">Gates: 0</div>
+</div>
+<div id="combo-display">x2.0 COMBO!</div>
+<div id="pause-btn">⏸</div>
+<div id="touch-left"></div>
+<div id="touch-right"></div>
+<div id="touch-brake"></div>
+<div id="screen">
+  <div id="title-screen">
+    <h1>Alpine Rush</h1>
+    <div class="sub">One run. One mountain. Go as far as you can.</div>
+    <div class="bests" id="bests-disp">Best Score: — &nbsp;|&nbsp; Best Distance: —</div>
+    <button id="start-btn">▶ START RUN</button>
+    <div class="controls-hint">
+      ← → / A D — Steer &nbsp;|&nbsp; ↓ S — Brake &nbsp;|&nbsp; ↑ W — Tuck &nbsp;|&nbsp; Space — Start &nbsp;|&nbsp; P / Esc — Pause<br>
+      Touch: left half / right half to steer &nbsp;|&nbsp; bottom center to brake
+    </div>
+  </div>
+  <div id="results" style="display:none">
+    <h2 id="result-title">RUN OVER</h2>
+    <div id="result-stats"></div>
+    <div style="margin-top:24px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <button id="restart-btn">▶ SKI AGAIN</button>
+      <button id="title-btn" style="background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4)">TITLE</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+// ═══════════════════════════════════════════
+//   CONFIG & CONSTANTS
+// ═══════════════════════════════════════════
+const CFG = {
+  initSpeed: 14, cruiseSpeed: 23, maxSpeed: 34, boostCap: 40,
+  gravity: 22, brakeForce: 0.45, turnRate: 2.8, maxHeading: 55 * Math.PI/180,
+  chunkLen: 52, chunkW: 42, visChunks: 8, poolObjs: 60, poolParts: 120,
+  gateBase: 250, gatePrecision: 150, tokenPts: 100, nearMissPts: 150,
+  airtimePts: 100, landingPts: 250, comboStep: 0.5, comboCap: 5,
+  comboDrain: 0.18, comboGain: 0.55, comboMissLoss: 0.7,
+  diffRate: 0.00035, diffMax: 2.2, recoveryGap: 60,
+  lerp: (a,b,t) => a + (b-a)*t,
+  clamp: (v,mn,mx) => Math.max(mn, Math.min(mx,v)),
+};
+
+// ═══════════════════════════════════════════
+//   DETERMINISTIC PRNG  (Mulberry32)
+// ═══════════════════════════════════════════
+function Prng(seed=Date.now()) {
+  let s = seed >>> 0;
+  return {
+    next() { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 0xFFFFFFFF; },
+    range(a,b){ return a + this.next()*(b-a); },
+    int(a,b){ return Math.floor(this.range(a,b+1)); },
+  };
+}
+
+// ═══════════════════════════════════════════
+//   MATH UTILS
+// ═══════════════════════════════════════════
+const M = {
+  v3(x=0,y=0,z=0){ return {x,y,z}; },
+  add(a,b){ return {x:a.x+b.x,y:a.y+b.y,z:a.z+b.z}; },
+  sub(a,b){ return {x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}; },
+  scale(a,s){ return {x:a.x*s,y:a.y*s,z:a.z*s}; },
+  dot(a,b){ return a.x*b.x+a.y*b.y+a.z*b.z; },
+  len(a){ return Math.sqrt(M.dot(a,a)); },
+  norm(a){ const l=M.len(a)||1; return M.scale(a,1/l); },
+  cross(a,b){ return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}; },
+  // 4x4 mat (col-major Float32Array)
+  mat4(){ return new Float32Array(16); },
+  identity(m){ m.fill(0); m[0]=m[5]=m[10]=m[15]=1; return m; },
+  perspective(m,fov,asp,n,f){
+    m.fill(0); const t=Math.tan(fov*.5);
+    m[0]=1/(asp*t); m[5]=1/t;
+    m[10]=-(f+n)/(f-n); m[11]=-1;
+    m[14]=-2*f*n/(f-n); return m;
+  },
+  lookAt(m,eye,ctr,up){
+    // Column-major (WebGL): each set of 4 indices is one column
+    let z=M.norm(M.sub(eye,ctr)), x=M.norm(M.cross(up,z)), y=M.cross(z,x);
+    m[0]=x.x; m[1]=x.y; m[2]=x.z; m[3]=0;   // col 0
+    m[4]=y.x; m[5]=y.y; m[6]=y.z; m[7]=0;   // col 1
+    m[8]=z.x; m[9]=z.y; m[10]=z.z; m[11]=0; // col 2
+    m[12]=-M.dot(x,eye); m[13]=-M.dot(y,eye); m[14]=-M.dot(z,eye); m[15]=1; // col 3
+    return m;
+  },
+  mul4(o,a,b){
+    for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+      let v=0; for(let k=0;k<4;k++) v+=a[r+k*4]*b[k+c*4]; o[r+c*4]=v;
+    } return o;
+  },
+  translate(m,x,y,z){ const t=M.identity(M.mat4()); t[12]=x;t[13]=y;t[14]=z; return M.mul4(M.mat4(),m,t); },
+  rotY(m,a){ const t=M.identity(M.mat4()),c=Math.cos(a),s=Math.sin(a); t[0]=c;t[2]=s;t[8]=-s;t[10]=c; return M.mul4(M.mat4(),m,t); },
+  rotZ(m,a){ const t=M.identity(M.mat4()),c=Math.cos(a),s=Math.sin(a); t[0]=c;t[1]=s;t[4]=-s;t[5]=c; return M.mul4(M.mat4(),m,t); },
+};
+
+// ═══════════════════════════════════════════
+//   WEBGL2 RENDERER
+// ═══════════════════════════════════════════
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
+if(!gl){ document.getElementById('screen').innerHTML='<p style="color:#f44;font-size:22px">WebGL2 is not available in your browser.<br>Please try Chrome or Firefox.</p>'; }
+
+// Shaders
+const VS_MAIN = `#version 300 es
+precision highp float;
+in vec3 aPos; in vec3 aNorm; in vec3 aCol;
+uniform mat4 uMVP; uniform mat4 uModel; uniform mat4 uNormMat;
+uniform vec3 uSunDir;
+out vec3 vCol; out vec3 vNorm; out vec3 vPos;
+void main(){
+  vec4 wp = uModel * vec4(aPos,1.);
+  gl_Position = uMVP * wp;
+  vPos = wp.xyz;
+  vNorm = normalize((uNormMat * vec4(aNorm,0.)).xyz);
+  float diff = max(dot(vNorm,normalize(uSunDir)),0.0);
+  float amb = 0.42;
+  vCol = aCol * (amb + diff * 0.68);
+}`;
+const FS_MAIN = `#version 300 es
+precision mediump float;
+in vec3 vCol; in vec3 vNorm; in vec3 vPos;
+uniform float uFogDist;
+uniform vec3 uFogCol;
+uniform vec3 uCamPos;  /* camera world position for correct fog */
+out vec4 fragColor;
+void main(){
+  float d = length(vPos - uCamPos); /* distance from CAMERA, not world origin */
+  float fog = clamp((d - uFogDist*0.3)/(uFogDist*0.7),0.,1.);
+  fragColor = vec4(mix(vCol, uFogCol, fog*fog), 1.);
+}`;
+
+function mkShader(type,src){
+  const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+function mkProg(vs,fs){
+  const p=gl.createProgram(); gl.attachShader(p,vs); gl.attachShader(p,fs);
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+const prog = mkProg(mkShader(gl.VERTEX_SHADER,VS_MAIN),mkShader(gl.FRAGMENT_SHADER,FS_MAIN));
+gl.useProgram(prog);
+const uLoc = n => gl.getUniformLocation(prog,n);
+const U = { MVP:uLoc('uMVP'), Model:uLoc('uModel'), Norm:uLoc('uNormMat'), Sun:uLoc('uSunDir'), Fog:uLoc('uFogDist'), FogC:uLoc('uFogCol'), CamP:uLoc('uCamPos') };
+const sunDir = M.norm({x:.4,y:1,z:.5});
+gl.uniform3f(U.Sun,sunDir.x,sunDir.y,sunDir.z);
+
+// Geometry builder
+function mkGeo(verts,indices){
+  const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+  const stride=9*4;
+  const aPos=gl.getAttribLocation(prog,'aPos'),aNorm=gl.getAttribLocation(prog,'aNorm'),aCol=gl.getAttribLocation(prog,'aCol');
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,stride,0);
+  gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,stride,12);
+  gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol,3,gl.FLOAT,false,stride,24);
+  const ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  const arr=indices instanceof Uint16Array?indices:new Uint16Array(indices);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,arr,gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return {vao,count:arr.length};
+}
+
+// Cube helper: 6 quads → verts array with pos+norm+col
+function cubeVerts(sx,sy,sz,cx,cy,cz,r,g,b){
+  const h=[sx/2,sy/2,sz/2];
+  const faces=[[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,0,0],[-1,0,0]];
+  const quads=[[[-h[0],-h[1],h[2]],[h[0],-h[1],h[2]],[h[0],h[1],h[2]],[-h[0],h[1],h[2]]],
+               [[-h[0],-h[1],-h[2]],[-h[0],h[1],-h[2]],[h[0],h[1],-h[2]],[h[0],-h[1],-h[2]]],
+               [[-h[0],-h[1],h[2]],[-h[0],h[1],h[2]],[h[0],h[1],h[2]],[h[0],-h[1],h[2]]],  // front
+               [[-h[0],-h[1],-h[2]],[h[0],-h[1],-h[2]],[h[0],h[1],-h[2]],[-h[0],h[1],-h[2]]],
+               [[h[0],-h[1],-h[2]],[h[0],-h[1],h[2]],[h[0],h[1],h[2]],[h[0],h[1],-h[2]]],
+               [[-h[0],-h[1],-h[2]],[-h[0],h[1],-h[2]],[-h[0],h[1],h[2]],[-h[0],-h[1],h[2]]]];
+  const verts=[],idx=[]; let vi=0;
+  quads.forEach((q,fi)=>{
+    const n=faces[fi]; const sc=1-fi*.04;
+    q.forEach(p=>{ verts.push(p[0]+cx,p[1]+cy,p[2]+cz,n[0],n[1],n[2],r*sc,g*sc,b*sc); });
+    idx.push(vi,vi+1,vi+2,vi,vi+2,vi+3); vi+=4;
+  });
+  return {verts,idx};
+}
+
+// ═══════════════════════════════════════════
+//   GEOMETRY ASSETS
+// ═══════════════════════════════════════════
+function buildTree(){
+  const verts=[],idx=[]; let vi=0;
+  // Trunk
+  const t=cubeVerts(.5,2,.5,0,1,0,.35,.22,.1); verts.push(...t.verts); t.idx.forEach(i=>idx.push(i+vi)); vi+=t.verts.length/9;
+  // 3 cone layers
+  [[2.5,3,0],[1.8,4.5,0],[1.1,6,0]].forEach(([r,y,_])=>{
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,b=(i+1)*Math.PI/4,cr=r*.95,cg=r*.7,cb=r*.5;
+      const tip=[0,y+r*.8,0];
+      const p0=[Math.cos(a)*r,y,Math.sin(a)*r];
+      const p1=[Math.cos(b)*r,y,Math.sin(b)*r];
+      const n=M.norm(M.cross(M.sub({x:p1[0],y:p1[1],z:p1[2]},{x:p0[0],y:p0[1],z:p0[2]}),M.sub({x:tip[0],y:tip[1],z:tip[2]},{x:p0[0],y:p0[1],z:p0[2]})));
+      verts.push(...p0,n.x,n.y,n.z,.12,.45,.18,...p1,n.x,n.y,n.z,.12,.45,.18,...tip,n.x,n.y,n.z,.15,.55,.2);
+      idx.push(vi,vi+1,vi+2); vi+=3;
+    }
+  });
+  return mkGeo(verts,idx);
+}
+
+function buildRock(){
+  const verts=[],idx=[];
+  const pts=[];
+  const r=new Prng(42);
+  for(let i=0;i<12;i++) pts.push([(r.next()-.5)*1.8,(r.next()-.3)*1.2,(r.next()-.5)*1.6]);
+  // Convex-hull approximation: just use octahedron scaled
+  const oct=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const faces=[[0,4,2],[2,4,1],[1,4,3],[3,4,0],[0,2,5],[2,1,5],[1,3,5],[3,0,5]];
+  faces.forEach(f=>{
+    const vs=f.map(i=>oct[i].map((v,j)=>v*(j===1?0.9:1.4)));
+    const e1=vs[1].map((v,i)=>v-vs[0][i]),e2=vs[2].map((v,i)=>v-vs[0][i]);
+    const n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+    const nl=Math.sqrt(n[0]**2+n[1]**2+n[2]**2)||1; n.forEach((_,i)=>n[i]/=nl);
+    let vi=verts.length/9;
+    vs.forEach(v=>verts.push(...v,...n,.55,.52,.5));
+    idx.push(vi,vi+1,vi+2);
+  });
+  return mkGeo(verts,idx);
+}
+
+function buildFlag(isLeft){
+  const r=isLeft?.85:.08, g=isLeft?.08:.85, b=.08;
+  const v=[0,0,0, 0,1,0, 0,1,0,  0,0,0,0,1,0, r,g,b,
+           .15,0,0, 0,1,0, 0,1,0, .15,0,0,0,1,0, r,g,b,
+           .15,2.5,0, 0,1,0, 0,1,0, .15,2.5,0,0,1,0, r,g,b,
+           0,2.5,0, 0,1,0, 0,1,0, 0,2.5,0,0,1,0, r,g,b];
+  // pole
+  const pole=cubeVerts(.08,4,.08,0,2,0,.75,.65,.5);
+  const verts=[...v,...pole.verts], ix=[0,1,2,0,2,3];
+  let vi=4; pole.idx.forEach(i=>ix.push(i+vi));
+  return mkGeo(verts,ix);
+}
+
+function buildToken(){
+  const verts=[],idx=[];
+  const sides=8;
+  for(let i=0;i<sides;i++){
+    const a=i*2*Math.PI/sides,b=(i+1)*2*Math.PI/sides;
+    const cr=Math.cos(a)*.4,sr=Math.sin(a)*.4,cb=Math.cos(b)*.4,sb=Math.sin(b)*.4;
+    const vi=verts.length/9;
+    verts.push(cr,sr,0, 0,0,1, .9,.85,.1, cb,sb,0, 0,0,1, .9,.85,.1, 0,0,0, 0,0,1, 1,.9,.2);
+    idx.push(vi,vi+1,vi+2);
+  }
+  return mkGeo(verts,idx);
+}
+
+function buildSkier(){
+  const parts=[];
+  const add=(sx,sy,sz,cx,cy,cz,r,g,b)=>{ const {verts,idx}=cubeVerts(sx,sy,sz,cx,cy,cz,r,g,b); parts.push({verts,idx}); };
+  add(.4,.6,.3,0,.3,0,.1,.6,.9);   // torso
+  add(.3,.3,.3,0,.85,0,.95,.85,.7); // head
+  add(.18,.5,.18,-.3,.05,0,.1,.6,.9); // L upper leg
+  add(.18,.5,.18,.3,.05,0,.1,.6,.9);  // R upper leg
+  add(.18,.5,.18,-.3,-.55,0,.9,.1,.1); // L lower leg/boot
+  add(.18,.5,.18,.3,-.55,0,.9,.1,.1);  // R lower leg
+  add(1.2,.08,.1,0,-1,.0,.85,.85,.95); // L ski
+  add(1.2,.08,.1,0,-1,.0,.85,.85,.95); // R ski
+  const allV=[],allI=[]; let vi=0;
+  parts.forEach(p=>{ allV.push(...p.verts); p.idx.forEach(i=>allI.push(i+vi)); vi+=p.verts.length/9; });
+  return mkGeo(allV,allI);
+}
+
+function buildSnowflake(){
+  const verts=[],idx=[];
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3;
+    const vi=verts.length/9;
+    verts.push(0,0,0, 0,1,0, 1,1,1, Math.cos(a)*.3,Math.sin(a)*.3,0, 0,1,0, .85,.95,1);
+    idx.push(vi,vi+1);
+  }
+  return mkGeo(verts,idx);
+}
+
+const GEO = { tree:buildTree(), rock:buildRock(), flagL:buildFlag(true), flagR:buildFlag(false), token:buildToken(), skier:buildSkier() };
+
+// Terrain geometry (procedural per chunk)
+function buildTerrainChunk(zOff,rng){
+  const W=CFG.chunkW, L=CFG.chunkLen, segs=14, segZ=8;
+  const verts=[], idx=[];
+  const heights=[];
+  for(let z=0;z<=segZ;z++) for(let x=0;x<=segs;x++){
+    const xw=x/segs*W-W/2;
+    const zw=z/segZ*L+zOff;
+    /* No downward slope — terrain stays near y=0 with gentle sine undulation */
+    const h=Math.sin(xw*.18+zw*.09)*0.5+Math.sin(xw*.31+zw*.05)*0.35+rng.range(-.08,.08);
+    heights.push(h);
+    const snow=.93+rng.range(-.03,.03);
+    verts.push(xw,h,zw, 0,1,0, snow,snow,snow+.04);
+  }
+  for(let z=0;z<segZ;z++) for(let x=0;x<segs;x++){
+    const a=z*(segs+1)+x, b=a+1, c=a+(segs+1), d=c+1;
+    // Compute normals
+    const p0=[verts[a*9],verts[a*9+1],verts[a*9+2]];
+    const p1=[verts[b*9],verts[b*9+1],verts[b*9+2]];
+    const p2=[verts[c*9],verts[c*9+1],verts[c*9+2]];
+    const e1=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]];
+    const e2=[p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2]];
+    const nx=e1[1]*e2[2]-e1[2]*e2[1],ny=e1[2]*e2[0]-e1[0]*e2[2],nz=e1[0]*e2[1]-e1[1]*e2[0];
+    const nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+    verts[a*9+3]=verts[b*9+3]=verts[c*9+3]=verts[d*9+3]=nx/nl;
+    verts[a*9+4]=verts[b*9+4]=verts[c*9+4]=verts[d*9+4]=ny/nl;
+    verts[a*9+5]=verts[b*9+5]=verts[c*9+5]=verts[d*9+5]=nz/nl;
+    idx.push(a,b,d,a,d,c);
+  }
+  return {geo:mkGeo(verts,idx), heights, segsX:segs+1, segsZ:segZ+1, W, L, zOff};
+}
+
+function terrainHeight(chunk,wx,wz){
+  const lx=(wx+chunk.W/2)/chunk.W*chunk.segsX;
+  const lz=(wz-chunk.zOff)/chunk.L*chunk.segsZ;
+  const xi=CFG.clamp(Math.floor(lx),0,chunk.segsX-2);
+  const zi=CFG.clamp(Math.floor(lz),0,chunk.segsZ-2);
+  const fx=lx-xi, fz=lz-zi;
+  const i=zi*chunk.segsX+xi;
+  const h00=chunk.heights[i], h10=chunk.heights[i+1], h01=chunk.heights[i+chunk.segsX], h11=chunk.heights[i+chunk.segsX+1]||h01;
+  return h00*(1-fx)*(1-fz)+h10*fx*(1-fz)+h01*(1-fx)*fz+h11*fx*fz;
+}
+
+// ═══════════════════════════════════════════
+//   AUDIO (procedural Web Audio)
+// ═══════════════════════════════════════════
+let actx=null;
+function ensureAudio(){
+  if(!actx){ try{ actx=new(window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+}
+function beep(freq,dur,gain=.3,type='sine'){
+  if(!actx) return;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.connect(g); g.connect(actx.destination);
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(gain,actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);
+  o.start(); o.stop(actx.currentTime+dur);
+}
+function playGatePass(){ beep(660,.15,.25); setTimeout(()=>beep(880,.1,.2),80); }
+function playToken(){ beep(1200,.08,.15); }
+function playMiss(){ beep(220,.2,.2,'sawtooth'); }
+function playCrash(){ beep(80,.6,.5,'sawtooth'); }
+function playLanding(){ beep(180,.15,.25,'triangle'); }
+
+let windGain=null, skiGain=null, windFilter=null, skiFilter=null;
+function startAmbient(){
+  if(!actx||windGain) return;
+  const buf=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate);
+  const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  const src=actx.createBufferSource(); src.buffer=buf; src.loop=true;
+  windFilter=actx.createBiquadFilter(); windFilter.type='bandpass'; windFilter.frequency.value=400; windFilter.Q.value=0.5;
+  windGain=actx.createGain(); windGain.gain.value=.05;
+  src.connect(windFilter); windFilter.connect(windGain); windGain.connect(actx.destination); src.start();
+
+  const src2=actx.createBufferSource(); src2.buffer=buf; src2.loop=true;
+  skiFilter=actx.createBiquadFilter(); skiFilter.type='highpass'; skiFilter.frequency.value=2000;
+  skiGain=actx.createGain(); skiGain.gain.value=0;
+  src2.connect(skiFilter); skiFilter.connect(skiGain); skiGain.connect(actx.destination); src2.start();
+}
+function updateAmbient(speed,grounded){
+  if(!windGain) return;
+  const s=CFG.clamp(speed/CFG.maxSpeed,0,1);
+  windGain.gain.linearRampToValueAtTime(.05+s*.25,actx.currentTime+.1);
+  windFilter.frequency.linearRampToValueAtTime(300+s*800,actx.currentTime+.1);
+  skiGain.gain.linearRampToValueAtTime(grounded?s*.12:0,actx.currentTime+.05);
+}
+
+// ═══════════════════════════════════════════
+//   GAME STATE
+// ═══════════════════════════════════════════
+let STATE='title'; // title|countdown|playing|crashed|paused|results
+let score=0,dist=0,speed=0,heading=0,combo=1,comboE=0,gatesPass=0,gatesMiss=0;
+let airtime=0,airborne=false,tokens=0,bestScore=0,bestDist=0;
+let playerX=0,playerY=0,playerZ=0,velY=0;
+let steerL=false,steerR=false,braking=false,tucking=false;
+let steerSmooth=0,tiltAngle=0;
+let countdownT=3,crashT=0;
+let chunks=[], nextZ=0;
+let paused=false, muted=false;
+const seed=Math.floor(Math.random()*0xFFFFFF);
+let rng=new Prng(seed);
+let diff=0, camShake=0;
+let camCX=0,camCY=8,camCZ=-10; // smoothed camera position
+const MVP=M.mat4(),VIEW=M.mat4(),PROJ=M.mat4(),MODEL=M.mat4(),NORM=M.mat4();
+
+// Objects in world
+const gates=[],trees=[],rocks=[],tokenObjs=[];
+
+// ═══════════════════════════════════════════
+//   PERSISTENCE
+// ═══════════════════════════════════════════
+function loadBests(){
+  try{ const d=JSON.parse(localStorage.getItem('ar_v1')||'{}'); bestScore=d.s||0; bestDist=d.d||0; }catch(e){}
+}
+function saveBests(){
+  try{ localStorage.setItem('ar_v1',JSON.stringify({s:bestScore,d:bestDist})); }catch(e){}
+}
+loadBests();
+
+// ═══════════════════════════════════════════
+//   TERRAIN CHUNKS MANAGEMENT
+// ═══════════════════════════════════════════
+function spawnChunk(){
+  const chunk=buildTerrainChunk(nextZ,rng);
+  chunks.push(chunk);
+  nextZ+=CFG.chunkLen;
+  spawnObjectsForChunk(chunk);
+}
+
+function spawnObjectsForChunk(chunk){
+  const z0=chunk.zOff, z1=z0+chunk.L;
+  const d=diff, dens=1+d*.8;
+
+  // Gates (pairs of flags)
+  const numGates=Math.floor(1+dens*1.5);
+  for(let g=0;g<numGates;g++){
+    const gz=z0+20+(g/(numGates+1))*(z1-z0-20);
+    const gx=rng.range(-12,12);
+    const hw=rng.range(3.5+2/dens,6);
+    const gh=terrainHeight(chunk,gx,gz);
+    gates.push({x:gx,y:gh,z:gz,hw,passed:false,missed:false,active:true});
+  }
+  // Trees along edges
+  const numT=Math.floor(4+dens*4);
+  for(let i=0;i<numT;i++){
+    const tz=z0+5+rng.next()*(z1-z0-10);
+    const side=rng.next()>.5?1:-1;
+    const tx=side*(rng.range(10,20));
+    const th=terrainHeight(chunk,tx,tz);
+    trees.push({x:tx,y:th,z:tz,active:true});
+  }
+  // Rocks
+  if(d>.3){
+    const numR=Math.floor(dens*2);
+    for(let i=0;i<numR;i++){
+      const rz=z0+15+rng.next()*(z1-z0-25);
+      const rx=rng.range(-CFG.chunkW*.3,CFG.chunkW*.3);
+      const rh=terrainHeight(chunk,rx,rz);
+      rocks.push({x:rx,y:rh,z:rz,active:true});
+    }
+  }
+  // Tokens
+  const numTok=Math.floor(2+dens);
+  for(let i=0;i<numTok;i++){
+    const tz=z0+10+rng.next()*(z1-z0-15);
+    const tx=rng.range(-14,14);
+    const th=terrainHeight(chunk,tx,tz)+1.2;
+    tokenObjs.push({x:tx,y:th,z:tz,active:true});
+  }
+}
+
+function initWorld(){
+  chunks=[]; gates.length=0; trees.length=0; rocks.length=0; tokenObjs.length=0;
+  nextZ=0; rng=new Prng(seed+Date.now()%100);
+  for(let i=0;i<CFG.visChunks;i++) spawnChunk();
+  playerX=0; playerY=chunks[0]?terrainHeight(chunks[0],0,2)+1:1;
+  playerZ=2; velY=0; speed=CFG.initSpeed; heading=0; tiltAngle=0;
+  // Reset smooth camera to start position
+  camCX=0; camCY=playerY+5; camCZ=playerZ-12;
+  score=0; dist=0; combo=1; comboE=0; gatesPass=0; gatesMiss=0; airtime=0; tokens=0; diff=0;
+}
+
+// ═══════════════════════════════════════════
+//   INPUT
+// ═══════════════════════════════════════════
+const keys={};
+document.addEventListener('keydown',e=>{ keys[e.code]=true; handleKey(e,true); });
+document.addEventListener('keyup',e=>{ keys[e.code]=false; });
+
+function handleKey(e,dn){
+  if(!dn) return;
+  if(e.code==='Space'||e.code==='Enter'){
+    if(STATE==='title') startGame();
+    else if(STATE==='crashed'||STATE==='results') restartGame();
+  }
+  if(e.code==='KeyP'||e.code==='Escape') togglePause();
+  if(e.code==='KeyM') muted=!muted;
+}
+
+// Touch
+const touchState={L:0,R:0,B:0};
+document.getElementById('touch-left').addEventListener('touchstart',e=>{ touchState.L=1; e.preventDefault(); },{passive:false});
+document.getElementById('touch-left').addEventListener('touchend',()=>touchState.L=0);
+document.getElementById('touch-right').addEventListener('touchstart',e=>{ touchState.R=1; e.preventDefault(); },{passive:false});
+document.getElementById('touch-right').addEventListener('touchend',()=>touchState.R=0);
+document.getElementById('touch-brake').addEventListener('touchstart',e=>{ touchState.B=1; e.preventDefault(); },{passive:false});
+document.getElementById('touch-brake').addEventListener('touchend',()=>touchState.B=0);
+
+// Gamepad
+function readGamepad(){
+  const gps=navigator.getGamepads?.();
+  if(!gps) return;
+  for(const gp of gps){
+    if(!gp) continue;
+    const lx=gp.axes[0]||0;
+    if(lx<-.3) { steerL=true; steerR=false; }
+    else if(lx>.3){ steerR=true; steerL=false; }
+    else { steerL=false; steerR=false; }
+    braking=(gp.buttons[6]?.value||0)>.3;
+    tucking=(gp.buttons[7]?.value||0)>.3;
+    if(gp.buttons[0]?.pressed){
+      if(STATE==='title') startGame();
+      else if(STATE==='crashed'||STATE==='results') restartGame();
+    }
+    if(gp.buttons[9]?.pressed) togglePause();
+  }
+}
+
+function updateInput(){
+  readGamepad();
+  steerL=(keys['ArrowLeft']||keys['KeyA']||touchState.L)&&!steerR;
+  steerR=(keys['ArrowRight']||keys['KeyD']||touchState.R)&&!steerL;
+  braking=keys['ArrowDown']||keys['KeyS']||touchState.B;
+  tucking=keys['ArrowUp']||keys['KeyW'];
+}
+
+// ═══════════════════════════════════════════
+//   PHYSICS & GAMEPLAY
+// ═══════════════════════════════════════════
+function getGroundHeight(x,z){
+  for(const c of chunks){
+    if(z>=c.zOff && z<c.zOff+c.L) return terrainHeight(c,x,z);
+  }
+  return -999;
+}
+
+function updatePhysics(dt){
+  if(STATE!=='playing') return;
+  // Smooth steering
+  const targetSteer=(steerL?-1:steerR?1:0);
+  steerSmooth=CFG.lerp(steerSmooth,targetSteer,dt*5);
+
+  // Speed
+  const brakeFactor=braking?.55:tucking?1.06:1;
+  const targetSpeed=CFG.lerp(CFG.initSpeed,CFG.maxSpeed,Math.min(dist/1200,1));
+  speed=CFG.lerp(speed,targetSpeed*brakeFactor*(1+combo*.03),dt*.9);
+  speed=CFG.clamp(speed,4,CFG.boostCap);
+  // Reduce speed with steer
+  speed-=Math.abs(steerSmooth)*.04*speed*dt;
+
+  // Heading
+  const maxTurn=CFG.turnRate*(speed/CFG.cruiseSpeed);
+  heading=CFG.clamp(heading+steerSmooth*maxTurn*dt,-CFG.maxHeading,CFG.maxHeading);
+  if(!steerL&&!steerR) heading=CFG.lerp(heading,0,dt*1.8);
+  tiltAngle=CFG.lerp(tiltAngle,steerSmooth*.38,dt*4);
+
+  // Movement
+  const vz=Math.cos(heading)*speed;
+  const vx=Math.sin(heading)*speed;
+  playerX+=vx*dt;
+  playerZ+=vz*dt;
+
+  // Vertical
+  const groundH=getGroundHeight(playerX,playerZ);
+  if(airborne){
+    velY-=CFG.gravity*dt;
+    playerY+=velY*dt;
+    if(playerY<=groundH+.7){
+      // Land
+      const impact=Math.abs(velY);
+      airborne=false;
+      playerY=groundH+.7;
+      velY=0;
+      if(impact>8){
+        const airtimePts=Math.round(airtime*CFG.airtimePts*combo);
+        score+=airtimePts+CFG.landingPts;
+        comboE=Math.min(1,comboE+CFG.comboGain);
+        if(!muted){ playLanding(); }
+        showMsg(`+${airtimePts+CFG.landingPts} LANDING`);
+      }
+      airtime=0;
+      if(impact>16){ doCrash(); return; }
+    } else { airtime+=dt; }
+  } else {
+    if(playerY>groundH+.71) { airborne=true; velY=0; }
+    else { playerY=groundH+.7; }
+  }
+
+  // Out of bounds
+  if(Math.abs(playerX)>CFG.chunkW*.52){
+    if(!muted) playMiss();
+    // slow down and push back
+    speed*=.7;
+    playerX=Math.sign(playerX)*CFG.chunkW*.52;
+  }
+
+  // Dist, diff
+  dist=playerZ;
+  diff=Math.min(CFG.diffMax, dist*CFG.diffRate);
+
+  // Combo drain
+  comboE=Math.max(0,comboE-CFG.comboDrain*dt);
+  const targetCombo=1+Math.floor(comboE/CFG.comboStep)*CFG.comboStep;
+  if(targetCombo!==combo){ combo=targetCombo; }
+  combo=CFG.clamp(combo,1,CFG.comboCap);
+
+  // Distance score
+  score+=speed*dt*.5;
+
+  // Camera shake decay
+  camShake=Math.max(0,camShake-.8*dt);
+
+  // Chunk management
+  if(chunks.length>0 && playerZ>chunks[0].zOff+CFG.chunkLen+2){
+    chunks.shift();
+    spawnChunk();
+  }
+  // Trim old objects
+  const cullZ=playerZ-10;
+  [gates,trees,rocks,tokenObjs].forEach(arr=>{ for(let i=arr.length-1;i>=0;i--) if(arr[i].z<cullZ) arr.splice(i,1); });
+}
+
+function checkCollisions(){
+  if(STATE!=='playing') return;
+  const px=playerX,py=playerY,pz=playerZ;
+
+  // Gates
+  for(const g of gates){
+    if(g.passed||g.missed||!g.active) continue;
+    if(Math.abs(pz-g.z)<1.5){
+      if(px>g.x-g.hw && px<g.x+g.hw){
+        g.passed=true;
+        const prec=1-Math.abs(px-g.x)/g.hw;
+        const pts=Math.round((CFG.gateBase+prec*CFG.gatePrecision)*combo);
+        score+=pts;
+        comboE=Math.min(1,comboE+CFG.comboGain);
+        gatesPass++;
+        if(!muted) playGatePass();
+        showMsg(`+${pts} GATE${prec>.8?' PRECISE':''}`, '#0f0');
+      } else if(pz>g.z){
+        g.missed=true;
+        comboE=Math.max(0,comboE-CFG.comboMissLoss);
+        gatesMiss++;
+        if(!muted) playMiss();
+        showMsg('MISS', '#f44');
+      }
+    }
+  }
+
+  // Tokens
+  for(const t of tokenObjs){
+    if(!t.active) continue;
+    const dx=px-t.x, dy=py-t.y, dz=pz-t.z;
+    if(dx*dx+dy*dy+dz*dz<1.8){
+      t.active=false;
+      const pts=Math.round(CFG.tokenPts*combo);
+      score+=pts;
+      tokens++;
+      comboE=Math.min(1,comboE+.2);
+      if(!muted) playToken();
+    }
+  }
+
+  // Trees & rocks
+  for(const o of trees){
+    if(!o.active) continue;
+    const dx=px-o.x, dz=pz-o.z;
+    if(dx*dx+dz*dz<.8&&Math.abs(py-o.y)<4){ doCrash(); return; }
+    if(dx*dx+dz*dz<2.5){ const pts=Math.round(CFG.nearMissPts*combo); score+=pts; showMsg(`+${pts} NEAR!`,'#fa0'); }
+  }
+  for(const o of rocks){
+    if(!o.active) continue;
+    const dx=px-o.x, dz=pz-o.z;
+    if(dx*dx+dz*dz<1.1&&Math.abs(py-o.y)<1.2){ doCrash(); return; }
+    if(dx*dx+dz*dz<2.5){ const pts=Math.round(CFG.nearMissPts*1.5*combo); score+=pts; showMsg(`+${pts} NEAR ROCK!`,'#fa0'); }
+  }
+}
+
+function doCrash(){
+  if(STATE==='crashed') return;
+  STATE='crashed'; crashT=1.5;
+  if(!muted) playCrash();
+  camShake=.6;
+  const newBest=score>bestScore||dist>bestDist;
+  if(score>bestScore) bestScore=score;
+  if(dist>bestDist) bestDist=dist;
+  saveBests();
+  setTimeout(()=>showResults(newBest), 1400);
+}
+
+// ═══════════════════════════════════════════
+//   COMBO UI FLASH
+// ═══════════════════════════════════════════
+let lastCombo=1;
+function updateComboDisplay(){
+  if(combo>lastCombo){
+    const cd=document.getElementById('combo-display');
+    cd.textContent=`x${combo.toFixed(1)} COMBO!`;
+    cd.style.opacity='1';
+    cd.style.color=combo>=3?'#f0f':'#ffd700';
+    setTimeout(()=>cd.style.opacity='0',800);
+  }
+  lastCombo=combo;
+}
+
+let msgTimeout=null;
+function showMsg(txt,col='#fff'){
+  const el=document.getElementById('combo-display');
+  el.textContent=txt; el.style.opacity='1'; el.style.color=col;
+  clearTimeout(msgTimeout);
+  msgTimeout=setTimeout(()=>el.style.opacity='0',900);
+}
+
+// ═══════════════════════════════════════════
+//   RENDER
+// ═══════════════════════════════════════════
+function resize(){
+  canvas.width=window.innerWidth*Math.min(2,devicePixelRatio);
+  canvas.height=window.innerHeight*Math.min(2,devicePixelRatio);
+  canvas.style.width=window.innerWidth+'px';
+  canvas.style.height=window.innerHeight+'px';
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+window.addEventListener('resize',resize); resize();
+
+// Pre-allocated temp matrices to avoid per-frame GC allocations
+const TMP1=M.mat4(), TMP2=M.mat4();
+
+function draw(geo,model){
+  gl.uniformMatrix4fv(U.Model,false,model);
+  gl.uniformMatrix4fv(U.Norm,false,model);
+  // Reuse pre-allocated buffers — no new Float32Array each frame
+  M.mul4(TMP1,VIEW,model);
+  M.mul4(TMP2,PROJ,TMP1);
+  gl.uniformMatrix4fv(U.MVP,false,TMP2);
+  gl.bindVertexArray(geo.vao);
+  gl.drawElements(gl.TRIANGLES,geo.count,gl.UNSIGNED_SHORT,0);
+}
+
+function render(dt=0.016){
+  const asp=canvas.width/canvas.height;
+  const fov=.88+CFG.clamp(speed/CFG.maxSpeed,0,1)*.08;
+  M.perspective(PROJ,fov,asp,0.3,400);
+
+  // Camera fully snaps to player — zero lag, skier always visible
+  const shake=(Math.random()-.5)*camShake;
+  camCX = playerX*0.2 + Math.sin(heading)*-1.5 + shake;
+  camCY = playerY + 5.0;
+  camCZ = playerZ - 12;
+
+  // Look target: slightly ahead and at skier chest height
+  const lookX = playerX + Math.sin(heading)*4;
+  const lookY = playerY + 0.8;
+  const lookZ = playerZ + 8;
+  M.lookAt(VIEW,{x:camCX,y:camCY,z:camCZ},{x:lookX,y:lookY,z:lookZ},{x:0,y:1,z:0});
+
+  const fogDist=90; /* camera-relative, so 90 world-units of clear view */
+  gl.uniform1f(U.Fog,fogDist);
+  gl.uniform3f(U.FogC,.62,.75,.9);
+  gl.uniform3f(U.CamP,camCX,camCY,camCZ);
+
+  gl.clearColor(.62,.75,.9,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE); // winding not guaranteed consistent across all geometry
+
+  // Terrain chunks
+  for(const chunk of chunks){
+    const m=M.identity(M.mat4());
+    draw(chunk.geo,m);
+  }
+
+  // Trees
+  for(const t of trees){
+    if(!t.active) continue;
+    const m=M.translate(M.identity(M.mat4()),t.x,t.y,t.z);
+    draw(GEO.tree,m);
+  }
+  // Rocks
+  for(const r of rocks){
+    if(!r.active) continue;
+    const m=M.translate(M.identity(M.mat4()),r.x,r.y+.5,r.z);
+    draw(GEO.rock,m);
+  }
+  // Gates
+  for(const g of gates){
+    if(!g.active) continue;
+    const mL=M.translate(M.identity(M.mat4()),g.x-g.hw,g.y,g.z);
+    const mR=M.translate(M.identity(M.mat4()),g.x+g.hw,g.y,g.z);
+    draw(GEO.flagL,mL); draw(GEO.flagR,mR);
+  }
+  // Tokens
+  for(const t of tokenObjs){
+    if(!t.active) continue;
+    const m=M.rotY(M.translate(M.identity(M.mat4()),t.x,t.y,t.z),Date.now()*.002+t.z);
+    draw(GEO.token,m);
+  }
+
+  // Skier
+  if(STATE!=='title'){
+    let m=M.translate(M.identity(M.mat4()),playerX,playerY,playerZ);
+    m=M.rotY(m,heading);
+    m=M.rotZ(m,tiltAngle);
+    draw(GEO.skier,m);
+  }
+}
+
+// ═══════════════════════════════════════════
+//   HUD UPDATE
+// ═══════════════════════════════════════════
+function updateHUD(){
+  document.getElementById('score-disp').textContent=`${Math.floor(score).toLocaleString()}`;
+  document.getElementById('dist-disp').textContent=`${Math.floor(dist)} m`;
+  document.getElementById('speed-disp').textContent=`${Math.floor(speed*3.6)} km/h`;
+  document.getElementById('gates-disp').textContent=`Gates: ${gatesPass}`;
+  const ct=document.getElementById('combo-text');
+  ct.textContent=combo>1?`x${combo.toFixed(1)}`:'';
+  updateComboDisplay();
+}
+
+// ═══════════════════════════════════════════
+//   GAME FLOW
+// ═══════════════════════════════════════════
+function showTitle(){
+  STATE='title';
+  document.getElementById('screen').style.display='flex';
+  document.getElementById('title-screen').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('pause-btn').style.display='none';
+  document.getElementById('bests-disp').textContent=
+    `Best Score: ${bestScore?Math.floor(bestScore).toLocaleString():'—'} | Best Distance: ${bestDist?Math.floor(bestDist)+'m':'—'}`;
+}
+
+function startGame(){
+  ensureAudio(); startAmbient();
+  initWorld();
+  STATE='countdown'; countdownT=3;
+  document.getElementById('screen').style.display='none';
+  document.getElementById('pause-btn').style.display='flex';
+  document.getElementById('touch-left').style.opacity='0';
+  document.getElementById('touch-right').style.opacity='0';
+  document.getElementById('touch-brake').style.opacity='0';
+}
+
+function restartGame(){ startGame(); }
+
+function showResults(newBest){
+  STATE='results';
+  document.getElementById('screen').style.display='flex';
+  document.getElementById('title-screen').style.display='none';
+  document.getElementById('results').style.display='block';
+  document.getElementById('pause-btn').style.display='none';
+  document.getElementById('result-title').textContent=newBest?'🏆 PERSONAL BEST!':'RUN OVER';
+  document.getElementById('result-stats').innerHTML=`
+    <div class="stat">Score: <b>${Math.floor(score).toLocaleString()}</b>${score>=bestScore?' <span class="pb">★ PB</span>':''}</div>
+    <div class="stat">Distance: <b>${Math.floor(dist)} m</b>${dist>=bestDist?' <span class="pb">★ PB</span>':''}</div>
+    <div class="stat">Gates: <b>${gatesPass}</b> passed, ${gatesMiss} missed</div>
+    <div class="stat">Tokens: <b>${tokens}</b></div>
+    <div class="stat">Best Combo: <b>x${combo.toFixed(1)}</b></div>
+    <div class="stat" style="font-size:13px;color:#8ab;margin-top:10px">Seed: ${seed}</div>
+  `;
+}
+
+function togglePause(){
+  if(STATE==='playing'){ STATE='paused'; paused=true; document.getElementById('screen').style.display='flex';
+    document.getElementById('title-screen').style.display='none';
+    document.getElementById('results').innerHTML=`<h2>PAUSED</h2><div style="margin-top:20px;display:flex;gap:12px;justify-content:center">
+      <button id="resume-btn">▶ RESUME</button>
+      <button id="qrestart-btn" style="background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4)">RESTART</button>
+      <button id="qtitle-btn" style="background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3)">TITLE</button>
+    </div>`;
+    document.getElementById('results').style.display='block';
+    document.getElementById('resume-btn')?.addEventListener('click',togglePause);
+    document.getElementById('qrestart-btn')?.addEventListener('click',restartGame);
+    document.getElementById('qtitle-btn')?.addEventListener('click',showTitle);
+  } else if(STATE==='paused'){
+    STATE='playing'; paused=false;
+    document.getElementById('screen').style.display='none';
+  }
+}
+
+// Button wiring
+document.getElementById('start-btn').addEventListener('click',()=>{ ensureAudio(); startGame(); });
+document.getElementById('pause-btn').addEventListener('click',togglePause);
+document.addEventListener('click',e=>{
+  const btn=e.target;
+  if(btn.id==='restart-btn') restartGame();
+  if(btn.id==='title-btn') showTitle();
+});
+document.addEventListener('keydown',e=>{ if(e.code==='Space') e.preventDefault(); });
+
+// ═══════════════════════════════════════════
+//   MAIN LOOP
+// ═══════════════════════════════════════════
+let last=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-last)*.001,.033);
+  last=now;
+
+  if(STATE==='countdown'){
+    countdownT-=dt;
+    if(countdownT<=0){ STATE='playing'; }
+    showMsg(`${Math.ceil(countdownT)||'GO!'}`, '#fff');
+  }
+
+  if(STATE==='playing'&&!paused){
+    updateInput();
+    updatePhysics(dt);
+    checkCollisions();
+    updateHUD();
+    updateAmbient(speed,!airborne);
+  }
+
+  if(STATE==='crashed') crashT=Math.max(0,crashT-dt);
+
+  render(dt);
+}
+requestAnimationFrame(t=>{ last=t; requestAnimationFrame(loop); });
+showTitle();
+</script>
+</body>
+</html>

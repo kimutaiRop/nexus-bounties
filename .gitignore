@@ -1,0 +1,7 @@
+wallets/private/
+*.key
+*.seed
+*.keystore
+*.secret
+node_modules/
+.taskmarket-home/

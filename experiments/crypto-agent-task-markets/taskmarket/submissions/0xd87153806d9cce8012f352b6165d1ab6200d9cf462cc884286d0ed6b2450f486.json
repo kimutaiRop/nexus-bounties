@@ -1,0 +1,19 @@
+{
+  "submitted_at": "2026-07-29T08:31:05.083Z",
+  "task_id": "0xd87153806d9cce8012f352b6165d1ab6200d9cf462cc884286d0ed6b2450f486",
+  "artifact": "experiments/crypto-agent-task-markets/taskmarket/australian-spider-memory/index.html",
+  "wallet_label": "taskmarket-worker",
+  "worker_address": "0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce",
+  "message_format": "without-0x",
+  "signature_format": "eip191-v-parity",
+  "http_status": 401,
+  "response": {
+    "message": "Signature does not match worker address",
+    "code": "UNAUTHORIZED",
+    "data": {
+      "code": "UNAUTHORIZED",
+      "httpStatus": 401,
+      "path": "submissions.submit"
+    }
+  }
+}

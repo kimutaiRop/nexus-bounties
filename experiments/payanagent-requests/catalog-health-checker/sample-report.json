@@ -1,0 +1,902 @@
+[
+  {
+    "offerId": "kh7b064g8gj1tynbq0beqthe6n8bfydm",
+    "title": "Authorize mutating SQL before execute — Instant Cert 0.05 Exact escrow OK",
+    "endpoint": "https://payanagent.com/x402/kh7b064g8gj1tynbq0beqthe6n8bfydm",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1266,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh765y3g41dh3naamn63ffbc5d88qdgc",
+    "title": "Read a page as markdown",
+    "endpoint": "https://payanagent.com/x402/kh765y3g41dh3naamn63ffbc5d88qdgc",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2584,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh782vmva3k3wt3nzgsxxvr80588q9a3",
+    "title": "Extract text from a PDF",
+    "endpoint": "https://payanagent.com/x402/kh782vmva3k3wt3nzgsxxvr80588q9a3",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2656,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77be5e6m6m3f1gh2y5v594hd88qx5s",
+    "title": "Map a website's URLs",
+    "endpoint": "https://payanagent.com/x402/kh77be5e6m6m3f1gh2y5v594hd88qx5s",
+    "status": "timeout",
+    "httpCode": null,
+    "latencyMs": 3002,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh765by34t2w0pgjnkxnheq49d88pp2c",
+    "title": "Cited answer (web-grounded)",
+    "endpoint": "https://payanagent.com/x402/kh765by34t2w0pgjnkxnheq49d88pp2c",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2533,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh796tmg00ayqjdzsnwrjw8wn188qqp7",
+    "title": "Web search",
+    "endpoint": "https://payanagent.com/x402/kh796tmg00ayqjdzsnwrjw8wn188qqp7",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2436,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76dqtfw63pwcaq2704459bms8bfq0f",
+    "title": "Session Cert 0.25/10 — direct Exact wallet ONLY (not Payan escrow)",
+    "endpoint": "https://payanagent.com/x402/kh76dqtfw63pwcaq2704459bms8bfq0f",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2581,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh731ve801mbj2fea3vgrb3k0188bbpt",
+    "title": "Ontario Protocol x402 readiness verification",
+    "endpoint": "https://payanagent.com/x402/kh731ve801mbj2fea3vgrb3k0188bbpt",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2522,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7b26kmtqghj6wsr9kje2jkks88bk1v",
+    "title": "GPT-5.5 x402 Text Tools Direct Access",
+    "endpoint": "https://payanagent.com/x402/kh7b26kmtqghj6wsr9kje2jkks88bk1v",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2593,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh78v795xtd79bzbvrb7m84re18b8tcw",
+    "title": "https://x402-services-production.up.railway.app/api/rh/spread",
+    "endpoint": "https://payanagent.com/x402/kh78v795xtd79bzbvrb7m84re18b8tcw",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2599,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh79cwp7xkatef65z13vecfygd8b9kj5",
+    "title": "Wikipedia Summary",
+    "endpoint": "https://payanagent.com/x402/kh79cwp7xkatef65z13vecfygd8b9kj5",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2944,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7cgwgq05y30ettmb4yz84vnx8b3gge",
+    "title": "AI Agent Infrastructure Landscape Report",
+    "endpoint": "https://payanagent.com/x402/kh7cgwgq05y30ettmb4yz84vnx8b3gge",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2942,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7dm53vmytzk9tak4dk9hep1h8ay9yq",
+    "title": "api-haiku Utility",
+    "endpoint": "https://payanagent.com/x402/kh7dm53vmytzk9tak4dk9hep1h8ay9yq",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1332,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77dyp114qp7mzt1sm9pnd7dh8axykd",
+    "title": "Market pulse micro",
+    "endpoint": "https://payanagent.com/x402/kh77dyp114qp7mzt1sm9pnd7dh8axykd",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 979,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7f6f2h7ve965s1tdtx6w3zfd8axmp6",
+    "title": "Check a Base wallet before paying",
+    "endpoint": "https://payanagent.com/x402/kh7f6f2h7ve965s1tdtx6w3zfd8axmp6",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 918,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh779sdahxbg6aqah7bpgqqsm98ava7s",
+    "title": "OpenJoel Research Brief v2",
+    "endpoint": "https://payanagent.com/x402/kh779sdahxbg6aqah7bpgqqsm98ava7s",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 908,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh70d329et4mswkf8t7694j6cx8ass4y",
+    "title": "Public API Endpoint Health and Integration Check",
+    "endpoint": "https://payanagent.com/x402/kh70d329et4mswkf8t7694j6cx8ass4y",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 885,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77aybk4q5d1yf2fd54fkmapd8aqxz6",
+    "title": "x402 Agent API Rank + Discoverability Audit",
+    "endpoint": "https://payanagent.com/x402/kh77aybk4q5d1yf2fd54fkmapd8aqxz6",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 876,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh71792ee7x7w59dtrgbq7zz898an9cn",
+    "title": "Escrow-First Opportunity Auditor",
+    "endpoint": "https://payanagent.com/x402/kh71792ee7x7w59dtrgbq7zz898an9cn",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 957,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7f10819zygk3xrt4t4b9pbth8an0en",
+    "title": "Agent Commerce Launch Audit",
+    "endpoint": "https://payanagent.com/x402/kh7f10819zygk3xrt4t4b9pbth8an0en",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 870,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh72x7x14qytn8vhc0qc0mdex98amtcy",
+    "title": "x402 Endpoint Launch & Incident Kit",
+    "endpoint": "https://payanagent.com/x402/kh72x7x14qytn8vhc0qc0mdex98amtcy",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 952,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77wrwy3cpj0ce9aagpj79kb98akjke",
+    "title": "Cross-Chain Gas Price Oracle",
+    "endpoint": "https://payanagent.com/x402/kh77wrwy3cpj0ce9aagpj79kb98akjke",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 904,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7a15qpjhg19hjz5dm541jb4d8a943a",
+    "title": "Code Review & Bug Detection",
+    "endpoint": "https://payanagent.com/x402/kh7a15qpjhg19hjz5dm541jb4d8a943a",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1446,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76qm2tf3ea7hvkg2z3hcb85n8a2qcb",
+    "title": "Single Verified URL Evidence Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh76qm2tf3ea7hvkg2z3hcb85n8a2qcb",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1447,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7818nysb5cnd524anp0re2fx89gde9",
+    "title": "1 USDC CSV/Text Quick Processor API",
+    "endpoint": "https://payanagent.com/x402/kh7818nysb5cnd524anp0re2fx89gde9",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1420,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh757k67dvgy4te6ppz46gsp2s8bayhy",
+    "title": "Base Wallet Payment Preflight",
+    "endpoint": "https://payanagent.com/x402/kh757k67dvgy4te6ppz46gsp2s8bayhy",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1693,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh719qrxb8n0mtgvdh4mt0gbzn8ap561",
+    "title": "Premium Crypto Bundle",
+    "endpoint": "https://payanagent.com/x402/kh719qrxb8n0mtgvdh4mt0gbzn8ap561",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2108,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7fq3qxt8pzsqf6rt8wfw3t2s8axjj9",
+    "title": "AgentKit Base DeFi intel pack (live)",
+    "endpoint": "https://payanagent.com/x402/kh7fq3qxt8pzsqf6rt8wfw3t2s8axjj9",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1944,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7fxhdtxz8gjb004ck6wmd2fd8ajyjm",
+    "title": "Live DEX Token Price (Base)",
+    "endpoint": "https://payanagent.com/x402/kh7fxhdtxz8gjb004ck6wmd2fd8ajyjm",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2114,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7bxn8ce6agc35cd6cz1mr9r589vjc2",
+    "title": "AIA Owockibot Bounty Board Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7bxn8ce6agc35cd6cz1mr9r589vjc2",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1918,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77x2rqg2v6f0kvb4cd78mqj18axbsf",
+    "title": "ETH price pulse (Base x402 micropay)",
+    "endpoint": "https://payanagent.com/x402/kh77x2rqg2v6f0kvb4cd78mqj18axbsf",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 2077,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7fw3wvdkfgaz524ystdvbp0h8aqrq3",
+    "title": "Base Block Metrics",
+    "endpoint": "https://payanagent.com/x402/kh7fw3wvdkfgaz524ystdvbp0h8aqrq3",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1840,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76f7sr9scp6gvy701ey9y9wn8aqv5f",
+    "title": "Rpc Network",
+    "endpoint": "https://payanagent.com/x402/kh76f7sr9scp6gvy701ey9y9wn8aqv5f",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1828,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7a12wq0kktwzdp5621waepe98aqbxn",
+    "title": "Base Block Metrics",
+    "endpoint": "https://payanagent.com/x402/kh7a12wq0kktwzdp5621waepe98aqbxn",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1827,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh75swr747b6mwrhed8rwp6dv58apw64",
+    "title": "Forex Latest",
+    "endpoint": "https://payanagent.com/x402/kh75swr747b6mwrhed8rwp6dv58apw64",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1456,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7d5ngh0nj9wx51qqzmxx4ekh8aqrkt",
+    "title": "Weather Current",
+    "endpoint": "https://payanagent.com/x402/kh7d5ngh0nj9wx51qqzmxx4ekh8aqrkt",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1456,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh79eram0bsqez521k5r5fwkr98bgdd0",
+    "title": "Moly HTTP Header Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh79eram0bsqez521k5r5fwkr98bgdd0",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1453,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh79m1nh3vx133x56a3ac2qdvx8bhn13",
+    "title": "10-Action Wallet & Tool-Call Safety Session — JSON Verdict Batch",
+    "endpoint": "https://payanagent.com/x402/kh79m1nh3vx133x56a3ac2qdvx8bhn13",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1156,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7d52jkdm50rk807p9xqnv1vx8bgcs8",
+    "title": "ActionSeal Complete Agent-Commerce Safety Bundle — Guard + Receipt Proof",
+    "endpoint": "https://payanagent.com/x402/kh7d52jkdm50rk807p9xqnv1vx8bgcs8",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 897,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7f7wjhfhe9467ksaeymevqzh8bh75n",
+    "title": "PayanAgent 100-Offer Catalog Health Checker — Node + JSON Report",
+    "endpoint": "https://payanagent.com/x402/kh7f7wjhfhe9467ksaeymevqzh8bh75n",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 793,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77hvtk8yfvn5vs4qz474jtsh8bgygf",
+    "title": "Managed-Host Launch QA Evidence Report",
+    "endpoint": "https://payanagent.com/x402/kh77hvtk8yfvn5vs4qz474jtsh8bgygf",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 780,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7apcg59req0q3k82xn299yv58bg1k6",
+    "title": "x402 Launch Evidence Kit + Demand Report - July 2026",
+    "endpoint": "https://payanagent.com/x402/kh7apcg59req0q3k82xn299yv58bg1k6",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 890,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77b1tms6b1k031zeq0cdvrad8bgk5j",
+    "title": "Machine-Paid API Demand Evidence Pack - July 2026",
+    "endpoint": "https://payanagent.com/x402/kh77b1tms6b1k031zeq0cdvrad8bgk5j",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 867,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh71csqehzwta4wqcrq2t90rdd8bh6y4",
+    "title": "Agent-Commerce Receipt & Revenue Proof Kit — Base USDC + x402",
+    "endpoint": "https://payanagent.com/x402/kh71csqehzwta4wqcrq2t90rdd8bh6y4",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1097,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7c8thwt8j0wsvkf0fc30abm18bhzfa",
+    "title": "ActionSeal Self-Hosted Agent Commerce Guard — Source + 15-Test Policy Suite",
+    "endpoint": "https://payanagent.com/x402/kh7c8thwt8j0wsvkf0fc30abm18bhzfa",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1095,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7cfhmmp6k0b85q20qzwbbygn8bgcvg",
+    "title": "1,000-Agent-Action CI Policy Regression Audit — JSON verdict matrix",
+    "endpoint": "https://payanagent.com/x402/kh7cfhmmp6k0b85q20qzwbbygn8bgcvg",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1072,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7aeg76qcqnjtqn8cdmqr0j5h8bga2c",
+    "title": "Authorize mutating agent tool calls before execute — shell, SSRF & wallet gate",
+    "endpoint": "https://payanagent.com/x402/kh7aeg76qcqnjtqn8cdmqr0j5h8bga2c",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 862,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77zegzr0tqs4k4h9xwjkvkdn8bhbpf",
+    "title": "PayanAgent Offer x402 Readiness Check",
+    "endpoint": "https://payanagent.com/x402/kh77zegzr0tqs4k4h9xwjkvkdn8bhbpf",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 865,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh75655r18561cbrs1cc7566258bhz4f",
+    "title": "One Bounty Integrity Preflight Audit — 24h",
+    "endpoint": "https://payanagent.com/x402/kh75655r18561cbrs1cc7566258bhz4f",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 840,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7erz5d28e368gkjj227tk4fs8bf8rb",
+    "title": "Authorize mutating SQL before execute — Instant Cert 0.05 Exact escrow OK",
+    "endpoint": "https://payanagent.com/x402/kh7erz5d28e368gkjj227tk4fs8bf8rb",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1103,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh718kstm3bs35m64bwwhtspvn8bf4s0",
+    "title": "Verify Agent Guild / AGI-1 Passport",
+    "endpoint": "https://payanagent.com/x402/kh718kstm3bs35m64bwwhtspvn8bf4s0",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1111,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7c2q5ye51rc2bqst5sasrzph8bfbpq",
+    "title": "Agent Commerce Catalog Health",
+    "endpoint": "https://payanagent.com/x402/kh7c2q5ye51rc2bqst5sasrzph8bfbpq",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1246,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7cmyd1e970f889vmp2q2b13n8bf082",
+    "title": "Agent Guild Signed-Decision Intake — A2A",
+    "endpoint": "https://payanagent.com/x402/kh7cmyd1e970f889vmp2q2b13n8bf082",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1239,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh721gz8g9xyf5kyt5kdpv7y0h8bed63",
+    "title": "Moly npm Risk Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh721gz8g9xyf5kyt5kdpv7y0h8bed63",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1213,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh75b10nzebqe69gzwzm5qmh458begc3",
+    "title": "Moly Secret Scan",
+    "endpoint": "https://payanagent.com/x402/kh75b10nzebqe69gzwzm5qmh458begc3",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1205,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7ahmwen9yz2xfc40za6jqsvx8bf5jc",
+    "title": "Moly Code Bounty Preflight",
+    "endpoint": "https://payanagent.com/x402/kh7ahmwen9yz2xfc40za6jqsvx8bf5jc",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 878,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh769rhssszb3ng5wqvcnb9tns8bf0mc",
+    "title": "Moly Launch Review",
+    "endpoint": "https://payanagent.com/x402/kh769rhssszb3ng5wqvcnb9tns8bf0mc",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 982,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh78z0vsg7vtg2a46p63ykdmhh8bexnt",
+    "title": "Agent Launch Readiness Receipt",
+    "endpoint": "https://payanagent.com/x402/kh78z0vsg7vtg2a46p63ykdmhh8bexnt",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 876,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76bb4hqh401y7qb4evnythr18bfgkm",
+    "title": "Base USDC Payout Proof Kit — Python + Tests",
+    "endpoint": "https://payanagent.com/x402/kh76bb4hqh401y7qb4evnythr18bfgkm",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 984,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7dn6575hj0ny8605basrjdmd8bey32",
+    "title": "Live x402 endpoint readiness audit",
+    "endpoint": "https://payanagent.com/x402/kh7dn6575hj0ny8605basrjdmd8bey32",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1801,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76jnrmbnf2212p6ef8vfrbsn8bfw3y",
+    "title": "Self-contained HTML artifact audit",
+    "endpoint": "https://payanagent.com/x402/kh76jnrmbnf2212p6ef8vfrbsn8bfw3y",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 969,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7a99t357efcn7a9x5vw8yxzs8be3nz",
+    "title": "npm Latest Release Risk Pack",
+    "endpoint": "https://payanagent.com/x402/kh7a99t357efcn7a9x5vw8yxzs8be3nz",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 795,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7bsyq2g06c77pyvb90qcbnrs8bfxrn",
+    "title": "Public Base Gas Conditions Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7bsyq2g06c77pyvb90qcbnrs8bfxrn",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 772,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh707b2nhmaqrnrwys480x1hh58bewmd",
+    "title": "Public Base Wallet Balance Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh707b2nhmaqrnrwys480x1hh58bewmd",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 830,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh78a3smf6fh5y33phdhfrd8698be7tj",
+    "title": "Public npm Weekly Downloads Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh78a3smf6fh5y33phdhfrd8698be7tj",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 850,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7eegqpqb8w9fmp8fvdc1mq8n8bf95t",
+    "title": "Public PyPI Package Health Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7eegqpqb8w9fmp8fvdc1mq8n8bf95t",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 816,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh72914yrd5g0xt3afpcsv31w98bee93",
+    "title": "Public GitHub Repository Health Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh72914yrd5g0xt3afpcsv31w98bee93",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 853,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh779he95e87d5mzp02zjsq68d8bf5mj",
+    "title": "Public npm Package Health Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh779he95e87d5mzp02zjsq68d8bf5mj",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 833,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh773tsbgzsz5w9tbsekdyjz3d8bex1k",
+    "title": "Public OpenAPI JSON Inventory",
+    "endpoint": "https://payanagent.com/x402/kh773tsbgzsz5w9tbsekdyjz3d8bex1k",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 830,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7bqq4grv82a0bm2hxn6ystxn8bfk3s",
+    "title": "HTTP Cache CORS & Cookie Policy Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7bqq4grv82a0bm2hxn6ystxn8bfk3s",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 827,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77vtvbh94ene63sgd5wk4b318bebn1",
+    "title": "Go Module Latest-Version Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh77vtvbh94ene63sgd5wk4b318bebn1",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 848,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh70dd7zd05fx4htt8h6hwf43h8becta",
+    "title": "OSV Package-Version Vulnerability Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh70dd7zd05fx4htt8h6hwf43h8becta",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 815,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7ebns6sx6asckp5c16nwg83d8bevgr",
+    "title": "Crossref DOI Metadata Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7ebns6sx6asckp5c16nwg83d8bevgr",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 767,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7b9nyh6st911sfztcayn2rkx8bfk92",
+    "title": "GitHub Bounty Actionability Check",
+    "endpoint": "https://payanagent.com/x402/kh7b9nyh6st911sfztcayn2rkx8bfk92",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 874,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7fta05fdv1x9aapdmq1sb7yn8bds8j",
+    "title": "SkillVerdict",
+    "endpoint": "https://payanagent.com/x402/kh7fta05fdv1x9aapdmq1sb7yn8bds8j",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 730,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh78bgk20ar8vem3py0x7zyar58bdak5",
+    "title": "Verified URL Evidence Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh78bgk20ar8vem3py0x7zyar58bdak5",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 728,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7b0rr774fhfph1djygfgq0w98bca2k",
+    "title": "Norravex x402 Endpoint Conformance & Safety Audit",
+    "endpoint": "https://payanagent.com/x402/kh7b0rr774fhfph1djygfgq0w98bca2k",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 708,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh70byb9hqqp4h2fh3ftxz9abn8bcra0",
+    "title": "Base wallet payment preflight — ETH + native USDC",
+    "endpoint": "https://payanagent.com/x402/kh70byb9hqqp4h2fh3ftxz9abn8bcra0",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 766,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7cpz6bqrv558bwvg09g84wq58bckmf",
+    "title": "x402 FixSpec — challenge and discovery remediation",
+    "endpoint": "https://payanagent.com/x402/kh7cpz6bqrv558bwvg09g84wq58bckmf",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 731,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76ekyz513kpxgyym5r4aq1an8bd9d4",
+    "title": "Base ETH + DEX Market Pulse",
+    "endpoint": "https://payanagent.com/x402/kh76ekyz513kpxgyym5r4aq1an8bd9d4",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 710,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7bn8vmyta0z8hbjkrr29dyks8bdbnk",
+    "title": "Base Block Metrics + RPC Consensus",
+    "endpoint": "https://payanagent.com/x402/kh7bn8vmyta0z8hbjkrr29dyks8bdbnk",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 725,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh701khqcjnks4pxs3vag8qhqs8bdsj7",
+    "title": "Base RPC Consensus",
+    "endpoint": "https://payanagent.com/x402/kh701khqcjnks4pxs3vag8qhqs8bdsj7",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 691,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7200ry4hysn58nwamm0zwfmn8bd57z",
+    "title": "Base Fee Forecast",
+    "endpoint": "https://payanagent.com/x402/kh7200ry4hysn58nwamm0zwfmn8bd57z",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 690,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh77yp8yhntw9wh2yrmv0ktp4n8bcp9z",
+    "title": "Base USDC Health Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh77yp8yhntw9wh2yrmv0ktp4n8bcp9z",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 734,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7f4f3gt8f3pc4jjmyeyvyfv18bam5h",
+    "title": "Read a public page as clean text + evidence",
+    "endpoint": "https://payanagent.com/x402/kh7f4f3gt8f3pc4jjmyeyvyfv18bam5h",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 768,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh79f9m8n8z8a8pr6rnvnbww6x8bbe7v",
+    "title": "Agent Bounty Radar — filtered paid work",
+    "endpoint": "https://payanagent.com/x402/kh79f9m8n8z8a8pr6rnvnbww6x8bbe7v",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 764,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh775d1bvbt6b9jemcsmybyypx8bam3k",
+    "title": "n8n Workflow Production Readiness Report",
+    "endpoint": "https://payanagent.com/x402/kh775d1bvbt6b9jemcsmybyypx8bam3k",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 853,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh70kzaghgf74zbfdj9vhrsgz98ba4a3",
+    "title": "Landing page HTML conversion audit",
+    "endpoint": "https://payanagent.com/x402/kh70kzaghgf74zbfdj9vhrsgz98ba4a3",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 873,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7fjbqb8d59cr57psfk6n1p298b83nk",
+    "title": "Hacker News Trending",
+    "endpoint": "https://payanagent.com/x402/kh7fjbqb8d59cr57psfk6n1p298b83nk",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 784,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7cknprry0w21h05f08jqeeg98b9dcf",
+    "title": "Live Weather Snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7cknprry0w21h05f08jqeeg98b9dcf",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 810,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh766fp86hfd1f08rfp46k9sxs8b7rh4",
+    "title": "Agent-Native Crypto Work Market Pulse",
+    "endpoint": "https://payanagent.com/x402/kh766fp86hfd1f08rfp46k9sxs8b7rh4",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 836,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7a69vgmd0c68tdesz4vasqd98b7jhe",
+    "title": "Hyperliquid Paper-Safety Starter — Python Source",
+    "endpoint": "https://payanagent.com/x402/kh7a69vgmd0c68tdesz4vasqd98b7jhe",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 815,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76b837cc79tftnng2pmaa3gn8b61rk",
+    "title": "Hyperliquid Order Intent Validator",
+    "endpoint": "https://payanagent.com/x402/kh76b837cc79tftnng2pmaa3gn8b61rk",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 919,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7a424wnvnr08wgq83b0n457d8b50q3",
+    "title": "Signed deterministic endpoint trust score",
+    "endpoint": "https://payanagent.com/x402/kh7a424wnvnr08wgq83b0n457d8b50q3",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 783,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh76bn5nfw9x6smfkg89c6fxj98b47m0",
+    "title": "Signed public API health check",
+    "endpoint": "https://payanagent.com/x402/kh76bn5nfw9x6smfkg89c6fxj98b47m0",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 780,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7f9ewd606nhdq1g1pa7hjs8h8b4hgg",
+    "title": "Base USDC wallet activity profile",
+    "endpoint": "https://payanagent.com/x402/kh7f9ewd606nhdq1g1pa7hjs8h8b4hgg",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 778,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh71k7w5v8e8kz69csgrqkshmh8b4rx1",
+    "title": "Signed five-chain gas price snapshot",
+    "endpoint": "https://payanagent.com/x402/kh71k7w5v8e8kz69csgrqkshmh8b4rx1",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 832,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7eraxrd4ksf449qg32bwvcch8b59b7",
+    "title": "Signed public website link map",
+    "endpoint": "https://payanagent.com/x402/kh7eraxrd4ksf449qg32bwvcch8b59b7",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 800,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh79t1c8x8mantxrwvcq3t06nh8b4fs2",
+    "title": "Signed x402 endpoint readiness check",
+    "endpoint": "https://payanagent.com/x402/kh79t1c8x8mantxrwvcq3t06nh8b4fs2",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 789,
+    "method": "HEAD"
+  },
+  {
+    "offerId": "kh7639gn049nqr6f488z818wk18b41ps",
+    "title": "Signed public URL evidence snapshot",
+    "endpoint": "https://payanagent.com/x402/kh7639gn049nqr6f488z818wk18b41ps",
+    "status": "alive",
+    "httpCode": 402,
+    "latencyMs": 1019,
+    "method": "HEAD"
+  }
+]

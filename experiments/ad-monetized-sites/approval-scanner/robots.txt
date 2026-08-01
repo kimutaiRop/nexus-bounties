@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://approvals.host.velinexlabs.com/sitemap.xml

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://converter.host.velinexlabs.com/sitemap.xml

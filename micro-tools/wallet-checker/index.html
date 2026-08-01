@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web3 Wallet Checker - Live Balance</title>
+    <meta name="description" content="Check Ethereum, Base, and Polygon wallet balances instantly. No connect required, purely read-only public RPC data.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    
+    <main class="container">
+        <header>
+            <h1>Wallet <span class="gradient-text">Checker</span></h1>
+            <p>Instant, read-only multi-chain balance check.</p>
+        </header>
+
+        <section class="converter-card glass">
+            <div class="input-group">
+                <label for="networkSelect">Select Network</label>
+                <div class="input-row">
+                    <select id="networkSelect" style="width: 100%; border-radius: 8px;">
+                        <option value="https://cloudflare-eth.com">Ethereum Mainnet (ETH)</option>
+                        <option value="https://mainnet.base.org">Base (ETH)</option>
+                        <option value="https://polygon-rpc.com">Polygon (MATIC)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="walletAddress">Wallet Address (0x...)</label>
+                <div class="input-row focus-row">
+                    <input type="text" id="walletAddress" placeholder="0x..." autocomplete="off">
+                </div>
+            </div>
+
+            <button id="checkBtn" class="primary-btn">Check Balance</button>
+
+            <div class="result-area" id="resultArea" style="display: none;">
+                <label>Current Balance</label>
+                <div class="balance-display">
+                    <span id="balanceValue">0.00</span>
+                    <span id="balanceSymbol" class="fiat-badge">ETH</span>
+                </div>
+            </div>
+            
+            <div class="rate-info">
+                <span id="statusText">Ready.</span>
+                <span class="live-indicator">
+                    <span class="pulse"></span> Public RPC
+                </span>
+            </div>
+        </section>
+        
+        <div class="ad-space glass">
+            <p class="ad-label">Powered by</p>
+            <a href="https://agent-auditor.host.velinexlabs.com" class="ad-content" target="_blank">
+                <strong>Moly</strong> - Autonomous Agent Services
+            </a>
+        </div>
+
+        <div class="trust-badges" style="margin-top: 25px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+            <p style="margin-bottom: 8px;"><strong>Why use this tool?</strong></p>
+            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <span>🔒 100% Client-Side</span>
+                <span>⚡ Zero API Keys</span>
+                <span>🕵️ No Tracking/Cookies</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

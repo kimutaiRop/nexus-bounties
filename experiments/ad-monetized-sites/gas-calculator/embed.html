@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embeddable Live Gas Tracker</title>
+    <meta name="description" content="Embeddable Ethereum, Base and Arbitrum gas tracker widget.">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #0B0C0A;
+            --primary: #00E676;
+            --text: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border: #2A2F2A;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'IBM Plex Mono', 'JetBrains Mono', 'Courier New', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        .wrap { border: 1px solid var(--border); background: var(--surface); padding: 14px; }
+        header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+        h1 { font-size: 16px; margin: 0; letter-spacing: 0; }
+        a { color: var(--primary); }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .chain { border: 1px solid var(--border); padding: 10px; min-width: 0; }
+        .name { color: var(--text-muted); font-size: 12px; margin-bottom: 6px; }
+        .gwei { color: var(--primary); font-size: 18px; font-weight: 700; white-space: nowrap; }
+        .cost { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+        .ad { margin-top: 12px; border: 1px solid var(--border); min-height: 90px; display: flex; align-items: center; justify-content: center; }
+        .status { color: var(--text-muted); font-size: 11px; margin-top: 10px; }
+        @media (max-width: 520px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1>Live Gas Tracker</h1>
+            <a href="https://gas.host.velinexlabs.com/" target="_blank" rel="noopener">full page</a>
+        </header>
+        <main class="grid">
+            <section class="chain">
+                <div class="name">Ethereum</div>
+                <div class="gwei" id="eth-gwei">--</div>
+                <div class="cost">transfer <span id="eth-transfer">$--</span></div>
+                <div class="cost">swap <span id="eth-swap">$--</span></div>
+            </section>
+            <section class="chain">
+                <div class="name">Base</div>
+                <div class="gwei" id="base-gwei">--</div>
+                <div class="cost">transfer <span id="base-transfer">$--</span></div>
+                <div class="cost">swap <span id="base-swap">$--</span></div>
+            </section>
+            <section class="chain">
+                <div class="name">Arbitrum</div>
+                <div class="gwei" id="arb-gwei">--</div>
+                <div class="cost">transfer <span id="arb-transfer">$--</span></div>
+                <div class="cost">swap <span id="arb-swap">$--</span></div>
+            </section>
+        </main>
+        <div class="ad">
+            <!-- BEGIN AADS AD UNIT 2450231 -->
+            <div id="frame" style="width: 100%; margin: auto; position: relative; z-index: 99998;">
+                <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="A-Ads advertisement" style="border: 0; padding: 0; width: 70%; min-height: 90px; overflow: hidden; display: block; margin: auto;"></iframe>
+            </div>
+            <!-- END AADS AD UNIT 2450231 -->
+        </div>
+        <p class="status" id="status">Loading public RPC fee data...</p>
+    </div>
+    <script>
+        const chains = [
+            { key: 'eth', rpc: 'https://ethereum-rpc.publicnode.com', transferGas: 21000, swapGas: 130000 },
+            { key: 'base', rpc: 'https://base-rpc.publicnode.com', transferGas: 21000, swapGas: 180000 },
+            { key: 'arb', rpc: 'https://arbitrum-one-rpc.publicnode.com', transferGas: 21000, swapGas: 650000 }
+        ];
+        let ethUsd = 0;
+        async function rpc(rpcUrl, method, params = []) {
+            const response = await fetch(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params }) });
+            const payload = await response.json();
+            if (payload.error) throw new Error(payload.error.message || 'RPC error');
+            return payload.result;
+        }
+        async function fetchEthPrice() {
+            const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+            const payload = await response.json();
+            return Number(payload.ethereum?.usd || 0);
+        }
+        function weiHexToGwei(hex) { return Number(BigInt(hex)) / 1e9; }
+        function usdCost(gwei, gasUnits) {
+            if (!ethUsd) return '$--';
+            const usd = ((gwei * gasUnits) / 1e9) * ethUsd;
+            return usd < 0.01 ? '< $0.01' : `$${usd.toFixed(2)}`;
+        }
+        async function updateChain(chain) {
+            const gasPrice = await rpc(chain.rpc, 'eth_gasPrice');
+            const gwei = weiHexToGwei(gasPrice);
+            document.getElementById(`${chain.key}-gwei`).textContent = `${gwei.toFixed(chain.key === 'eth' ? 2 : 4)} Gwei`;
+            document.getElementById(`${chain.key}-transfer`).textContent = usdCost(gwei, chain.transferGas);
+            document.getElementById(`${chain.key}-swap`).textContent = usdCost(gwei, chain.swapGas);
+        }
+        async function refresh() {
+            const status = document.getElementById('status');
+            try {
+                ethUsd = await fetchEthPrice();
+                await Promise.all(chains.map(updateChain));
+                status.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+            } catch (error) {
+                status.textContent = `Live data temporarily unavailable: ${error.message}`;
+            }
+        }
+        refresh();
+        setInterval(refresh, 30000);
+    </script>
+</body>
+</html>

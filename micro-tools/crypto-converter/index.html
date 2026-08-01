@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Converter - Live ETH to USD Exchange Rate</title>
+    <meta name="description" content="Convert Ethereum (ETH), Bitcoin (BTC), and other cryptocurrencies to USD instantly with live real-time rates. Free, fast, and no API keys required.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    
+    <main class="container">
+        <header>
+            <h1>Crypto <span class="gradient-text">Converter</span></h1>
+            <p>Real-time exchange rates for Web3 natives.</p>
+        </header>
+
+        <section class="converter-card glass">
+            <div class="input-group">
+                <label for="cryptoAmount">Amount</label>
+                <div class="input-row">
+                    <input type="number" id="cryptoAmount" value="1" min="0" step="any" placeholder="0.00">
+                    <select id="cryptoAsset">
+                        <option value="ethereum">ETH</option>
+                        <option value="bitcoin">BTC</option>
+                        <option value="solana">SOL</option>
+                        <option value="binancecoin">BNB</option>
+                        <option value="matic-network">MATIC</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="swap-icon" id="swapBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 4L12 20M12 4L8 8M12 4L16 8M12 20L8 16M12 20L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <div class="input-group">
+                <label for="fiatAmount">Converted Amount (USD)</label>
+                <div class="input-row">
+                    <input type="text" id="fiatAmount" readonly placeholder="0.00">
+                    <div class="fiat-badge">USD</div>
+                </div>
+            </div>
+            
+            <div class="rate-info">
+                <span id="rateText">Fetching live rate...</span>
+                <span class="live-indicator">
+                    <span class="pulse"></span> Live
+                </span>
+            </div>
+        </section>
+        
+        <div class="ad-space glass">
+            <p class="ad-label">Sponsored</p>
+            <a href="https://agent-auditor.host.velinexlabs.com" class="ad-content" target="_blank">
+                <strong>Need an agent?</strong> Discover automated API auditing with Moly on the402.ai.
+            </a>
+        </div>
+
+        <div class="trust-badges" style="margin-top: 25px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+            <p style="margin-bottom: 8px;"><strong>Why use this tool?</strong></p>
+            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <span>🔒 100% Client-Side</span>
+                <span>⚡ Zero API Keys</span>
+                <span>🕵️ No Tracking/Cookies</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

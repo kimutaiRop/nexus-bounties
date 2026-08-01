@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Live Gas Tracker">
+  <rect width="1200" height="630" fill="#000000"/>
+  <rect x="48" y="48" width="1104" height="534" fill="#0B0C0A" stroke="#2A2F2A" stroke-width="2"/>
+  <text x="82" y="135" fill="#F3F4F6" font-family="Courier New, monospace" font-size="64" font-weight="700">Live Gas Tracker</text>
+  <text x="82" y="196" fill="#9CA3AF" font-family="Courier New, monospace" font-size="30">Ethereum / Base / Arbitrum fee board</text>
+  <g font-family="Courier New, monospace" font-size="34">
+    <rect x="82" y="270" width="315" height="160" fill="#000000" stroke="#2A2F2A"/>
+    <text x="110" y="326" fill="#9CA3AF">Ethereum</text>
+    <text x="110" y="382" fill="#00E676">LIVE GWEI</text>
+    <rect x="442" y="270" width="315" height="160" fill="#000000" stroke="#2A2F2A"/>
+    <text x="470" y="326" fill="#9CA3AF">Base</text>
+    <text x="470" y="382" fill="#00E676">LOW COST</text>
+    <rect x="802" y="270" width="315" height="160" fill="#000000" stroke="#2A2F2A"/>
+    <text x="830" y="326" fill="#9CA3AF">Arbitrum</text>
+    <text x="830" y="382" fill="#00E676">L2 FEES</text>
+  </g>
+  <text x="82" y="520" fill="#00E676" font-family="Courier New, monospace" font-size="28">gas.host.velinexlabs.com</text>
+</svg>

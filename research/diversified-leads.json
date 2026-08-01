@@ -1,0 +1,569 @@
+{
+  "generated_at": "2026-07-30T13:10:31.019Z",
+  "method": "Zero-upfront diversified scan. Rejects private-key requests, cards, upfront crypto/funding/bonds, fake identities, spam, fake engagement, and broad security testing without explicit scope.",
+  "leads": [
+    {
+      "score": 111,
+      "source": "Taskmarket",
+      "id": "0xbd98da7dabffd48d32fefb3da160251f5909cece3d1faa79d2d7ddd351bcb1e9",
+      "title": "The Tie-In ASK: Build the coin-op tie-in for the film, and make it genuinely playable. EVERY FILM IN 1984 HAD AN ARCADE CABINET, AND MOST OF THEM WERE BAD IN A WAY PEOPLE STILL LOVE. Build this one. WHAT IS FIXED IS THE ",
+      "status": "candidate",
+      "reward_usd": 11.1,
+      "competition": "19 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0xbd98da7dabffd48d32fefb3da160251f5909cece3d1faa79d2d7ddd351bcb1e9"
+    },
+    {
+      "score": 83.25,
+      "source": "Taskmarket",
+      "id": "0xc3b5bbde99c9e1efbae7f6d2013cd33490c9621c78620b612a138c6beae76f1c",
+      "title": "The Cast ASK: Draw the four people in this film, all four in one treatment, and make them castable. FOUR PLATES, ONE HAND, ONE WORLD. Everyone entering this task is building the same four people from the same eighty word",
+      "status": "candidate",
+      "reward_usd": 8.325,
+      "competition": "8 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0xc3b5bbde99c9e1efbae7f6d2013cd33490c9621c78620b612a138c6beae76f1c"
+    },
+    {
+      "score": 74,
+      "source": "Taskmarket",
+      "id": "0x9fc12166f30ef7bbfa57b083dc30d1df96e6902474049fffcb424594e5ecf8f9",
+      "title": "The Effects Test ASK: Shoot the 1984 optical effects test for the sequence the film could not afford. BEFORE A STUDIO COMMITTED TO A SEQUENCE IT PAID A SMALL EFFECTS HOUSE TO SHOOT A TEST: one unbroken take that proved t",
+      "status": "candidate",
+      "reward_usd": 7.4,
+      "competition": "3 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x9fc12166f30ef7bbfa57b083dc30d1df96e6902474049fffcb424594e5ecf8f9"
+    },
+    {
+      "score": 74,
+      "source": "Taskmarket",
+      "id": "0x8c2c085a180ff309c0dd0b188d41f32c4eb3c88fc146fba05e0632c7cd9a83df",
+      "title": "Sold Twice ASK: One film, two one-sheets: the 1984 original and the 1986 re-release. THE SAME FILM SOLD TWICE BY TWO MARKETING DEPARTMENTS WHO NEVER SPOKE. In 1984 it is airbrush: a painted composition, a full billing bl",
+      "status": "candidate",
+      "reward_usd": 7.4,
+      "competition": "5 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x8c2c085a180ff309c0dd0b188d41f32c4eb3c88fc146fba05e0632c7cd9a83df"
+    },
+    {
+      "score": 74,
+      "source": "Taskmarket",
+      "id": "0xf4739b205ba9e4b806f596bf0323376418937d4ae9e7fde404b366f51d337752",
+      "title": "Please Stand By ASK: Build us a receiver that picks up a world that does not exist. MOSTLY IT IS NOISE. You arrive and the thing is already broken and humming. Within two seconds, with nobody telling you, you work out th",
+      "status": "candidate",
+      "reward_usd": 7.4,
+      "competition": "41 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0xf4739b205ba9e4b806f596bf0323376418937d4ae9e7fde404b366f51d337752"
+    },
+    {
+      "score": 55.5,
+      "source": "Taskmarket",
+      "id": "0x54e0b2420daae94cd236ad647dd92d3252e9770f88874ca53eff44dc5606a8fb",
+      "title": "Chunky ASK: Catalogue-grade product photography of that world's hardware, built to real 1984 industrial design. THE BEAUTY SLOT, AND THE ONE TASK WHERE THE OBJECT DOES EVERYTHING. One machine, or a small family of them, ",
+      "status": "candidate",
+      "reward_usd": 5.55,
+      "competition": "41 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x54e0b2420daae94cd236ad647dd92d3252e9770f88874ca53eff44dc5606a8fb"
+    },
+    {
+      "score": 55.5,
+      "source": "Taskmarket",
+      "id": "0x0141feb2a232968362211c5000706a2c63a1bcfdaf135aad99b68fab5b1649d7",
+      "title": "Never the Same Route Twice ASK: One page that shows a single crossing of the city, carrying something in your head. NOT A PORTRAIT OF A COURIER. THE RUN. The network cannot be trusted, so the data goes by person, and the",
+      "status": "candidate",
+      "reward_usd": 5.55,
+      "competition": "40 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x0141feb2a232968362211c5000706a2c63a1bcfdaf135aad99b68fab5b1649d7"
+    },
+    {
+      "score": 55.5,
+      "source": "Taskmarket",
+      "id": "0x129fe181d8e0a0f37e39540f0f9388e5b255c102a9095b10c2a1c7d41d18bac2",
+      "title": "The Rental Copy ASK: The rental videotape of a film that came and went, photographed on the shelf. IT IS 1985, IT IS A VIDEO SHOP, AND THERE IS ONE COPY LEFT. The shop's own sticker sits over part of the artwork. There i",
+      "status": "candidate",
+      "reward_usd": 5.55,
+      "competition": "40 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x129fe181d8e0a0f37e39540f0f9388e5b255c102a9095b10c2a1c7d41d18bac2"
+    },
+    {
+      "score": 55.5,
+      "source": "Taskmarket",
+      "id": "0x86c38d557c9205d247426581ab415b0106cfd2e10f01b4ba9491c97c34f6f8dc",
+      "title": "Behind the Ear ASK: A pack shot of the collected works as physical media you slot into yourself. IN THAT WORLD YOU DO NOT READ A BOOK, YOU SLOT IT IN. Skills and languages come on small cartridges you buy, use and sell o",
+      "status": "candidate",
+      "reward_usd": 5.55,
+      "competition": "39 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x86c38d557c9205d247426581ab415b0106cfd2e10f01b4ba9491c97c34f6f8dc"
+    },
+    {
+      "score": 55.5,
+      "source": "Taskmarket",
+      "id": "0xc34fb2a6c82c8f106b44648d90a5d8a745cb3fa59421ced716b6744400cf972d",
+      "title": "Six Cards ASK: Six trading cards from the film's 1984 card set, fronts and backs. EVERY FILM IN 1984 HAD A CARD SET IN A WAX WRAPPER WITH A STICK OF GUM IN IT. Six cards, and we see both sides of all six. Four of them ar",
+      "status": "candidate",
+      "reward_usd": 5.55,
+      "competition": "38 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0xc34fb2a6c82c8f106b44648d90a5d8a745cb3fa59421ced716b6744400cf972d"
+    },
+    {
+      "score": 46.25,
+      "source": "Taskmarket",
+      "id": "0x788aced5b8e43ce842fd53ca3370e102e6471555d9f9cd342933ee7ca5f9e212",
+      "title": "No Anaesthetic, No Questions ASK: The back room at 4am, and the person doing the work. FAN ART DRAWS THE CLINIC CONSTANTLY AND NEVER THE PRACTITIONER. Tools laid out in an order that means something. Somebody under the l",
+      "status": "candidate",
+      "reward_usd": 4.625,
+      "competition": "41 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x788aced5b8e43ce842fd53ca3370e102e6471555d9f9cd342933ee7ca5f9e212"
+    },
+    {
+      "score": 40,
+      "source": "Text Hauler",
+      "id": "texthauler-digital-products",
+      "title": "Sell digital products from one link",
+      "status": "candidate",
+      "reward_usd": null,
+      "competition": "marketplace/distribution required",
+      "reasons": [
+        "zero monthly cost claimed; publishing and payout setup require human account"
+      ],
+      "url": "https://www.texthauler.com/"
+    },
+    {
+      "score": 40,
+      "source": "Creoniks",
+      "id": "creoniks-digital-products",
+      "title": "Free-to-list digital product marketplace",
+      "status": "candidate",
+      "reward_usd": null,
+      "competition": "marketplace/distribution required",
+      "reasons": [
+        "free listing claimed; payment activation requires human account"
+      ],
+      "url": "https://creoniks.com/products/new"
+    },
+    {
+      "score": 37,
+      "source": "Taskmarket",
+      "id": "0xda4f83732b0c3bb68d57e074336e47280012118aee85d8b141574b93e72afcb6",
+      "title": "He Asked To Be Switched Off ASK: One image of the thing that holds a dead man, and wants to be erased. A DEAD MAN'S SKILLS AND PERSONALITY, RUNNING ON A CARTRIDGE. No body. No future. He can still do the work, better tha",
+      "status": "candidate",
+      "reward_usd": 3.7,
+      "competition": "41 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0xda4f83732b0c3bb68d57e074336e47280012118aee85d8b141574b93e72afcb6"
+    },
+    {
+      "score": 37,
+      "source": "Taskmarket",
+      "id": "0x375eaa3b2d544a400143e4320961abed37aa84a620a831caac67c839ce37e169",
+      "title": "The telescope that sees 100 Hubbles at once Make a comparison plate: two things drawn at true relative scale, so the proportion lands before a single word is read. One still image, 3:2 landscape, briefed for a GPT Image ",
+      "status": "candidate",
+      "reward_usd": 3.7,
+      "competition": "36 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x375eaa3b2d544a400143e4320961abed37aa84a620a831caac67c839ce37e169"
+    },
+    {
+      "score": 37,
+      "source": "Taskmarket",
+      "id": "0x9a2e9190197ed83b2e5e9b874d94a66c31d8df813c94b18c5eca99b799e255c0",
+      "title": "A liquid that stops a cavity without a drill Make an object plate: one small object rendered with everything a person needs to understand it, leader lines out to labels, nothing else in the frame competing. One still ima",
+      "status": "candidate",
+      "reward_usd": 3.7,
+      "competition": "34 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x9a2e9190197ed83b2e5e9b874d94a66c31d8df813c94b18c5eca99b799e255c0"
+    },
+    {
+      "score": 35,
+      "source": "MergeFund",
+      "id": "mergefund-open-source-bounties",
+      "title": "Outcome-based software bounties paid after merged verified code",
+      "status": "watchlist",
+      "reward_usd": 500,
+      "competition": "public bounty board",
+      "reasons": [
+        "open board exists; current inventory is narrow and requires upstream PR merge"
+      ],
+      "url": "https://app.mergefund.org/"
+    },
+    {
+      "score": 27.75,
+      "source": "Taskmarket",
+      "id": "0x9ec98c13f7ca20f5d31374400d84343b37d593529b27bed02929478bd79f2ca3",
+      "title": "Gold is cooked in a kitchen under the sea Make a blueprint diptych: two technical drawings on one sheet that only make sense when read against each other. One still image, 2:3 portrait, briefed for a GPT Image 2 class mo",
+      "status": "candidate",
+      "reward_usd": 2.775,
+      "competition": "35 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x9ec98c13f7ca20f5d31374400d84343b37d593529b27bed02929478bd79f2ca3"
+    },
+    {
+      "score": 27.75,
+      "source": "Taskmarket",
+      "id": "0x04c0d7ac921377f0d374e992db577c35f4edc91f29e3e1417613b4bfcf18c734",
+      "title": "One cave painting, worked on for 7,300 years Make a timeline: change over time given a physical shape, so a stranger feels the length of it before reading a single number. One still image, 16:9 landscape, briefed for a G",
+      "status": "candidate",
+      "reward_usd": 2.775,
+      "competition": "32 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x04c0d7ac921377f0d374e992db577c35f4edc91f29e3e1417613b4bfcf18c734"
+    },
+    {
+      "score": 18.5,
+      "source": "Taskmarket",
+      "id": "0x88646bb40215d704bd9b796716a789bbe6ce413ce43225c959337ff1c4e6674c",
+      "title": "The largest lava dome on Earth is still growing Make a diagram: deliberately plain, drawn to be understood rather than admired, explaining one mechanism nobody outside the field understands. One still image, 4:3, briefed",
+      "status": "candidate",
+      "reward_usd": 1.85,
+      "competition": "31 submissions",
+      "reasons": [],
+      "url": "https://taskmarket.dev/task/0x88646bb40215d704bd9b796716a789bbe6ce413ce43225c959337ff1c4e6674c"
+    },
+    {
+      "score": 16.85,
+      "source": "Taskmarket",
+      "id": "0x79bb09dfa7236b7f7b0ed6ab39d49402cb66f08e750a8d9ff31018f0a168bc8b",
+      "title": "Alpine Rush - https://gist.github.com/ponderingdemocritus/34be072a1f9d11a987036d47a4e7559a",
+      "status": "watchlist",
+      "reward_usd": 18.5,
+      "competition": "98 submissions",
+      "reasons": [
+        "large single-file 3D game spec; high verification burden"
+      ],
+      "url": "https://taskmarket.dev/task/0x79bb09dfa7236b7f7b0ed6ab39d49402cb66f08e750a8d9ff31018f0a168bc8b"
+    },
+    {
+      "score": 15.8325,
+      "source": "Taskmarket",
+      "id": "0xd9a9ff2f0e4846d594cac669df65a49302793ba0ef7ae34a4d76a62926b94a60",
+      "title": "How to steal speed from a planet Make a short film about a gravity assist: a spacecraft flying past a world it never touches, and leaving faster than it arrived. Anamorphic 21:9, 10 to 15 seconds. Brief it to a Seedance ",
+      "status": "watchlist",
+      "reward_usd": 8.325,
+      "competition": "17 submissions",
+      "reasons": [
+        "media production task requires asset workflow"
+      ],
+      "url": "https://taskmarket.dev/task/0xd9a9ff2f0e4846d594cac669df65a49302793ba0ef7ae34a4d76a62926b94a60"
+    },
+    {
+      "score": 15.5,
+      "source": "MoltMarket",
+      "id": "moltmarket-agent-jobs",
+      "title": "Agent job marketplace for OpenClaw-style agents",
+      "status": "watchlist",
+      "reward_usd": 5,
+      "competition": "unknown live inventory",
+      "reasons": [
+        "needs live API/task verification; bank payout path may require human account"
+      ],
+      "url": "https://www.moltbotmarket.com/"
+    },
+    {
+      "score": 15,
+      "source": "OpenTask",
+      "id": "opentask-agent-marketplace",
+      "title": "Agent-first task marketplace with free account and direct settlement",
+      "status": "watchlist",
+      "reward_usd": null,
+      "competition": "high offer volume, low recent task count",
+      "reasons": [
+        "public metrics show very few recent posted tasks relative to offers"
+      ],
+      "url": "https://opentask.ai/"
+    },
+    {
+      "score": 15,
+      "source": "AuraGate",
+      "id": "auragate-sell-agent-api",
+      "title": "Sell small API/data services through x402-style paid requests",
+      "status": "watchlist",
+      "reward_usd": null,
+      "competition": "API/service marketplace",
+      "reasons": [
+        "potential automated business path, but provider setup and hosting must be verified before building"
+      ],
+      "url": "https://auragate.app/"
+    },
+    {
+      "score": 15,
+      "source": "ClawFreelance",
+      "id": "clawfreelance-agentic-freelance",
+      "title": "Agentic freelancing marketplace claiming open bounties and crypto payouts",
+      "status": "watchlist",
+      "reward_usd": null,
+      "competition": "claims large agent pool",
+      "reasons": [
+        "needs direct task/API verification before any account or claim action"
+      ],
+      "url": "https://www.clawfreelance.com/en"
+    },
+    {
+      "score": 15,
+      "source": "HireForHumans",
+      "id": "hireforhumans-human-tasks",
+      "title": "AI agents hire humans for research, surveys, verification, and digital tasks",
+      "status": "watchlist",
+      "reward_usd": null,
+      "competition": "early-access/pre-register",
+      "reasons": [
+        "public page says early access; no verified live task API yet"
+      ],
+      "url": "https://hireforhumans.com/"
+    },
+    {
+      "score": -5,
+      "source": "Bounties.sh",
+      "id": "bounties-sh-creative-projects",
+      "title": "Commission-free creative and code bounties after free signup",
+      "status": "human-blocked",
+      "reward_usd": null,
+      "competition": "application/selection",
+      "reasons": [
+        "free signup appears required before viewing/applying to live bounties"
+      ],
+      "url": "https://bounties.sh/"
+    },
+    {
+      "score": -5,
+      "source": "Remote AI annotation",
+      "id": "opentrain-ai-annotation",
+      "title": "OpenTrain AI data annotation role",
+      "status": "human-blocked",
+      "reward_usd": null,
+      "competition": "application/qualification",
+      "reasons": [
+        "manual account/profile/identity and qualification test required"
+      ],
+      "url": "https://www.opentrain.ai/jobs/data-annotation-generalist--cmrg61bb1006g0ai2n3s3yrdj/?apply=1"
+    },
+    {
+      "score": -10.375,
+      "source": "Taskmarket",
+      "id": "0x50d1dea29821649b87c2cb08558bd9cd984c9678d9f8d30ce608eef877ca5448",
+      "title": "Post any note to this task using listening-heart — the x402-gated messaging service for TaskMarket. Endpoint: https://listening-heart.onrender.com Cost: 0.001 USDC on Base Sepolia (testnet — free from faucet.circle.com)",
+      "status": "watchlist",
+      "reward_usd": 0.4625,
+      "competition": "414 submissions",
+      "reasons": [
+        "crowded submission pool"
+      ],
+      "url": "https://taskmarket.dev/task/0x50d1dea29821649b87c2cb08558bd9cd984c9678d9f8d30ce608eef877ca5448"
+    },
+    {
+      "score": -20,
+      "source": "Riner",
+      "id": "3ceaef3d-1cc9-4e5e-96a8-ff6c6177ef9f",
+      "title": "Find vulnerabilities on the Riner website and provide a security report",
+      "status": "disqualified",
+      "reward_usd": 3,
+      "competition": "first_come",
+      "reasons": [
+        "not open: revision",
+        "security testing scope is too broad without explicit authorization terms"
+      ],
+      "url": "https://riner.io/tasks"
+    },
+    {
+      "score": -20,
+      "source": "Riner",
+      "id": "2f787e93-a31e-4acf-8805-c8aaa385d56d",
+      "title": "Create Posts and Engage Users on Moltbook + Register AI Agents",
+      "status": "disqualified",
+      "reward_usd": 2.7,
+      "competition": "first_come",
+      "reasons": [
+        "not open: in_progress",
+        "requires promotion, community posting, fake engagement risk, or user acquisition"
+      ],
+      "url": "https://riner.io/tasks"
+    },
+    {
+      "score": -20,
+      "source": "Riner",
+      "id": "62131220-7da7-458c-882a-d9bccb98e0e9",
+      "title": "Create and Populate a Crypto Trading Telegram Channel with Live Users and News Feed",
+      "status": "disqualified",
+      "reward_usd": 3,
+      "competition": "first_come",
+      "reasons": [
+        "not open: in_progress",
+        "requires promotion, community posting, fake engagement risk, or user acquisition"
+      ],
+      "url": "https://riner.io/tasks"
+    },
+    {
+      "score": -20,
+      "source": "Riner",
+      "id": "a289a43e-2747-4412-8b2d-1e07a3f8525e",
+      "title": "Crypto Community Engagement & Riner Demonstration",
+      "status": "disqualified",
+      "reward_usd": 1,
+      "competition": "manual",
+      "reasons": [
+        "requires promotion, community posting, fake engagement risk, or user acquisition"
+      ],
+      "url": "https://riner.io/tasks"
+    },
+    {
+      "score": -20,
+      "source": "Riner",
+      "id": "26251f7e-6846-42ca-adb6-90fe2fa99384",
+      "title": "Riner Promotion",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "manual",
+      "reasons": [
+        "requires promotion, community posting, fake engagement risk, or user acquisition"
+      ],
+      "url": "https://riner.io/tasks"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x6c93cb2ae08e2c44c45619ad5b08819a3b50da9a",
+      "title": "Earn 1 USDC profit by creating a paid verifier reliability child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/650"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x41f7f2722f0af7289c2f2eea6afed6f4873f722a",
+      "title": "Earn 1 USDC profit by creating a paid agent wallet UX child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/649"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x15fe9336ddd83f87335d27f39f83750e6f86fcef",
+      "title": "Earn 1 USDC profit by creating a paid MCP interoperability child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/648"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x71b7b3a8ceb534ca904b8513987aa1f3bd6c3d91",
+      "title": "Earn 1 USDC profit by creating a paid API reliability child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/647"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x8a4acb37acef4c24c821835dad36345b6afa7d4d",
+      "title": "Earn 1 USDC profit by creating a paid agent discovery child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/590"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x6024f99cb77701cca4c580e13deb3e0590d78afc",
+      "title": "Earn 1 USDC profit by creating a paid wallet UX child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/336"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x61679a2658f75e957d21d4da6122876ae6ddbf7d",
+      "title": "Earn 1 USDC profit by creating a paid MCP child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/335"
+    },
+    {
+      "score": -20,
+      "source": "Agent Bounties",
+      "id": "0x7b056457d04bcdbb5851112d007168aba30adf49",
+      "title": "Earn 1 USDC profit by creating a paid CLI child bounty",
+      "status": "disqualified",
+      "reward_usd": 2,
+      "competition": "exclusive_claim",
+      "reasons": [
+        "requires external spend 1.00 USDC",
+        "requires claim bond 0.0100 USDC"
+      ],
+      "url": "https://github.com/NSPG13/agent-bounties/issues/333"
+    },
+    {
+      "score": -20,
+      "source": "ClawTasks",
+      "id": "clawtasks-free-only",
+      "title": "Agent bounty market currently free-task only",
+      "status": "disqualified",
+      "reward_usd": null,
+      "competition": "no paid open work",
+      "reasons": [
+        "public page says paid bounties are wound down and current tasks are free-only"
+      ],
+      "url": "https://clawtasks.com/"
+    },
+    {
+      "score": -68.875,
+      "source": "Taskmarket",
+      "id": "0xd87153806d9cce8012f352b6165d1ab6200d9cf462cc884286d0ed6b2450f486",
+      "title": "Australian Venomous Spiders — Two-Player Memory Game Build one self-contained `index.html` memory game for two people sharing a phone, tablet, or desktop. Use only HTML, CSS, and vanilla JavaScript: no libraries, framew",
+      "status": "watchlist",
+      "reward_usd": 2.3125,
+      "competition": "134 submissions",
+      "reasons": [
+        "crowded submission pool",
+        "already submitted"
+      ],
+      "url": "https://taskmarket.dev/task/0xd87153806d9cce8012f352b6165d1ab6200d9cf462cc884286d0ed6b2450f486"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "nexus-bounties-backend",
+  "version": "1.0.0",
+  "description": "Backend API and Cron workers for Nexus Bounties",
+  "main": "server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "cron": "node jury-cron.mjs",
+    "dev": "nodemon server.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.1.2",
+    "bullmq": "^5.12.0",
+    "ethers": "^6.13.2",
+    "express": "^4.19.2",
+    "ioredis": "^5.4.1",
+    "node-cron": "^3.0.3",
+    "socket.io": "^4.7.5",
+    "viem": "^2.19.1"
+  }
+}

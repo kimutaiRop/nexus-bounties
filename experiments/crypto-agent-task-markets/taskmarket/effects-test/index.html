@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+canvas { display: block; width: 100%; max-width: 100vw; aspect-ratio: 16/9; }
+#btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  padding: 18px 52px; background: transparent; border: 1px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 4px; cursor: pointer;
+  font-family: monospace; transition: all 0.3s; }
+#btn:hover { border-color: rgba(255,255,255,0.8); color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="btn">PLAY</button>
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+const btn = document.getElementById('btn');
+
+// Resize to 16:9
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const aspect = 16/9;
+  if (w/h > aspect) { canvas.width = Math.floor(h*aspect); canvas.height = h; }
+  else { canvas.width = w; canvas.height = Math.floor(w/aspect); }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---- GLSL ----
+const VS = `
+attribute vec3 aPos;
+attribute vec3 aNorm;
+attribute vec3 aColor;
+uniform mat4 uMVP;
+uniform float uAlpha;
+varying vec3 vColor;
+varying float vAlpha;
+varying vec3 vNorm;
+void main(){
+  gl_Position = uMVP * vec4(aPos,1.0);
+  vColor = aColor;
+  vAlpha = uAlpha;
+  vNorm = aNorm;
+}`;
+
+const FS = `
+precision mediump float;
+varying vec3 vColor;
+varying float vAlpha;
+varying vec3 vNorm;
+void main(){
+  float light = 0.4 + 0.6 * abs(dot(normalize(vNorm), normalize(vec3(0.5,1.0,0.3))));
+  gl_FragColor = vec4(vColor * light, vAlpha);
+}`;
+
+function compileShader(src, type) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compileShader(VS, gl.VERTEX_SHADER));
+gl.attachShader(prog, compileShader(FS, gl.FRAGMENT_SHADER));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const aPos = gl.getAttribLocation(prog, 'aPos');
+const aNorm = gl.getAttribLocation(prog, 'aNorm');
+const aColor = gl.getAttribLocation(prog, 'aColor');
+const uMVP = gl.getUniformLocation(prog, 'uMVP');
+const uAlpha = gl.getUniformLocation(prog, 'uAlpha');
+
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+// ---- Math ----
+function mat4() { return new Float32Array(16); }
+function identity(m) { m.fill(0); m[0]=m[5]=m[10]=m[15]=1; return m; }
+function perspective(m, fov, asp, near, far) {
+  const f = 1/Math.tan(fov/2);
+  m.fill(0);
+  m[0]=f/asp; m[5]=f;
+  m[10]=(far+near)/(near-far); m[11]=-1;
+  m[14]=2*far*near/(near-far);
+  return m;
+}
+function multiply(out, a, b) {
+  for(let i=0;i<4;i++) for(let j=0;j<4;j++) {
+    out[j*4+i]=0;
+    for(let k=0;k<4;k++) out[j*4+i]+=a[k*4+i]*b[j*4+k];
+  }
+  return out;
+}
+function translation(m, x, y, z) {
+  identity(m); m[12]=x; m[13]=y; m[14]=z; return m;
+}
+function rotY(m, a) {
+  identity(m);
+  m[0]=Math.cos(a); m[2]=Math.sin(a);
+  m[8]=-Math.sin(a); m[10]=Math.cos(a);
+  return m;
+}
+function rotX(m, a) {
+  identity(m);
+  m[5]=Math.cos(a); m[6]=-Math.sin(a);
+  m[9]=Math.sin(a); m[10]=Math.cos(a);
+  return m;
+}
+
+// ---- Geometry builders ----
+function buildBuffer(verts, norms, colors) {
+  const data = [];
+  for(let i=0;i<verts.length/3;i++) {
+    data.push(verts[i*3],verts[i*3+1],verts[i*3+2]);
+    data.push(norms[i*3],norms[i*3+1],norms[i*3+2]);
+    data.push(colors[i*3],colors[i*3+1],colors[i*3+2]);
+  }
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  return { buf, count: verts.length/3 };
+}
+
+// Pyramid (stepped scarlet) — large, close
+function buildSteppedPyramid(r, g, b) {
+  const verts=[], norms=[], colors=[];
+  const steps=5;
+  for(let s=0;s<steps;s++) {
+    const y0=(s/steps)*8, y1=((s+1)/steps)*8;
+    const s0=(1-s/steps)*6, s1=(1-(s+1)/steps)*6;
+    // 4 sides
+    const sides=[[s0,0],[0,s0],[- s0,0],[0,-s0]];
+    for(let f=0;f<4;f++) {
+      const nx=sides[f][0]!==0?Math.sign(sides[f][0]):0;
+      const nz=sides[f][1]!==0?Math.sign(sides[f][1]):0;
+      const px0=f===0?s0:(f===2?-s0:s1); const pz0=f===1?s0:(f===3?-s0:s1);
+      const px1=f===0?s1:(f===2?-s1:s0); const pz1=f===1?s1:(f===3?-s1:s0);
+      // face quad as 2 tris
+      const A=[s0*(f===1||f===3?1:f===0?1:-1),y0,s0*(f===0||f===2?1:f===1?1:-1)];
+      const B=[s1*(f===1||f===3?1:f===0?1:-1),y0,s1*(f===0||f===2?1:f===1?1:-1)];
+      // simplify: use 4-corner quads
+      const c0=f===0?[s0,y0,s0]:f===1?[s0,y0,-s0]:f===2?[-s0,y0,-s0]:[-s0,y0,s0];
+      const c1=f===0?[s0,y0,-s0]:f===1?[-s0,y0,-s0]:f===2?[-s0,y0,s0]:[s0,y0,s0];
+      const c2=f===0?[s1,y1,-s1]:f===1?[-s1,y1,-s1]:f===2?[-s1,y1,s1]:[s1,y1,s1];
+      const c3=f===0?[s1,y1,s1]:f===1?[s1,y1,-s1]:f===2?[-s1,y1,-s1]:[-s1,y1,s1];
+      const n=[nx,0.2,nz];
+      for(const tri of [[c0,c1,c2],[c0,c2,c3]]) {
+        for(const v of tri) { verts.push(...v); norms.push(...n); colors.push(r,g,b); }
+      }
+    }
+  }
+  return buildBuffer(verts, norms, colors);
+}
+
+// Cluster of cubes (green)
+function buildCubeCluster(r,g,b) {
+  const verts=[], norms=[], colors=[];
+  const positions=[[0,0,0],[2.5,0,1],[- 1.5,2,0.5],[1,3.5,-1],[- 2,0,2],[2,1.5,2]];
+  const faceNormals=[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+  const faceVerts=[
+    [[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],
+    [[-1,-1,1],[1,-1,1],[1,-1,-1],[-1,-1,-1]],
+    [[1,-1,-1],[1,-1,1],[1,1,1],[1,1,-1]],
+    [[-1,-1,1],[-1,-1,-1],[-1,1,-1],[-1,1,1]],
+    [[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+    [[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],
+  ];
+  for(const pos of positions) {
+    const sc=0.8+Math.random()*0.6;
+    for(let f=0;f<6;f++) {
+      const n=faceNormals[f];
+      const fv=faceVerts[f];
+      const A=fv[0].map((v,i)=>v*sc+pos[i]);
+      const B=fv[1].map((v,i)=>v*sc+pos[i]);
+      const C=fv[2].map((v,i)=>v*sc+pos[i]);
+      const D=fv[3].map((v,i)=>v*sc+pos[i]);
+      for(const tri of [[A,B,C],[A,C,D]]) {
+        for(const v of tri) { verts.push(...v); norms.push(...n); colors.push(r,g,b); }
+      }
+    }
+  }
+  return buildBuffer(verts, norms, colors);
+}
+
+// Spiral rings (military, far)
+function buildSpiralRings(r,g,b) {
+  const verts=[], norms=[], colors=[];
+  const segs=32;
+  for(let ring=0;ring<6;ring++) {
+    const y=ring*4, rad=8-ring*0.8, thick=0.3;
+    for(let i=0;i<segs;i++) {
+      const a0=(i/segs)*Math.PI*2, a1=((i+1)/segs)*Math.PI*2;
+      const x0=Math.cos(a0)*rad, z0=Math.sin(a0)*rad;
+      const x1=Math.cos(a1)*rad, z1=Math.sin(a1)*rad;
+      const nx0=Math.cos(a0), nz0=Math.sin(a0);
+      for(const [ya,yb] of [[y,y+thick]]) {
+        const A=[x0,ya,z0],B=[x1,ya,z1],C=[x1,yb,z1],D=[x0,yb,z0];
+        for(const tri of [[A,B,C],[A,C,D]]) {
+          for(const v of tri) { verts.push(...v); norms.push(nx0,0,nz0); colors.push(r,g,b); }
+        }
+      }
+    }
+  }
+  return buildBuffer(verts, norms, colors);
+}
+
+// Grid plane
+function buildGrid() {
+  const verts=[], norms=[], colors=[];
+  const SIZE=200, STEP=8;
+  for(let i=-SIZE;i<=SIZE;i+=STEP) {
+    // along Z
+    verts.push(i,0,-SIZE, i,0,SIZE);
+    norms.push(0,1,0, 0,1,0);
+    colors.push(0.0,0.35,0.6, 0.0,0.35,0.6);
+    // along X
+    verts.push(-SIZE,0,i, SIZE,0,i);
+    norms.push(0,1,0, 0,1,0);
+    colors.push(0.0,0.35,0.6, 0.0,0.35,0.6);
+  }
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  const data=[];
+  for(let i=0;i<verts.length/3;i++){
+    data.push(verts[i*3],verts[i*3+1],verts[i*3+2]);
+    data.push(norms[i*3],norms[i*3+1],norms[i*3+2]);
+    data.push(colors[i*3],colors[i*3+1],colors[i*3+2]);
+  }
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  return { buf, count: verts.length/3, isLines: true };
+}
+
+const pyramid = buildSteppedPyramid(0.9, 0.05, 0.05);  // scarlet
+const cubes = buildCubeCluster(0.05, 0.85, 0.1);         // green
+const spirals = buildSpiralRings(0.2, 0.4, 0.9);         // blue-military
+const grid = buildGrid();
+
+// ---- Audio ----
+let audioCtx = null;
+
+function startAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  const masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.8;
+  masterGain.connect(audioCtx.destination);
+  
+  // Deep bass drone
+  const bass = audioCtx.createOscillator();
+  bass.type = 'sawtooth';
+  bass.frequency.value = 40;
+  const bassGain = audioCtx.createGain();
+  const bassFilter = audioCtx.createBiquadFilter();
+  bassFilter.type = 'lowpass';
+  bassFilter.frequency.value = 120;
+  bass.connect(bassFilter); bassFilter.connect(bassGain); bassGain.connect(masterGain);
+  bassGain.gain.setValueAtTime(0, audioCtx.currentTime);
+  bassGain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 1.2); // attack
+  bass.start();
+  
+  // Mid harmonic
+  const mid = audioCtx.createOscillator();
+  mid.type = 'square';
+  mid.frequency.value = 80;
+  const midGain = audioCtx.createGain();
+  midGain.gain.value = 0.08;
+  mid.connect(midGain); midGain.connect(masterGain);
+  mid.start();
+  
+  // High shimmer
+  const hi = audioCtx.createOscillator();
+  hi.type = 'sine';
+  hi.frequency.value = 440;
+  hi.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 8);
+  const hiGain = audioCtx.createGain();
+  hiGain.gain.value = 0.04;
+  hi.connect(hiGain); hiGain.connect(masterGain);
+  hi.start();
+  
+  // Noise burst at start
+  const bLen = audioCtx.sampleRate * 0.4;
+  const bBuf = audioCtx.createBuffer(1, bLen, audioCtx.sampleRate);
+  const bData = bBuf.getChannelData(0);
+  for(let i=0;i<bLen;i++) bData[i]=Math.random()*2-1;
+  const burst = audioCtx.createBufferSource();
+  burst.buffer = bBuf;
+  const burstGain = audioCtx.createGain();
+  const burstFilter = audioCtx.createBiquadFilter();
+  burstFilter.type = 'bandpass'; burstFilter.frequency.value = 200;
+  burstGain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+  burstGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+  burst.connect(burstFilter); burstFilter.connect(burstGain); burstGain.connect(masterGain);
+  burst.start();
+}
+
+// ---- Render ----
+function drawMesh(mesh, mvp, alpha) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
+  const stride = 9 * 4;
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+  gl.enableVertexAttribArray(aNorm);
+  gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, stride, 12);
+  gl.enableVertexAttribArray(aColor);
+  gl.vertexAttribPointer(aColor, 3, gl.FLOAT, false, stride, 24);
+  gl.uniformMatrix4fv(uMVP, false, mvp);
+  gl.uniform1f(uAlpha, alpha);
+  if(mesh.isLines) gl.drawArrays(gl.LINES, 0, mesh.count);
+  else gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+}
+
+let t = 0, started = false;
+const proj = perspective(mat4(), Math.PI/3, 16/9, 0.5, 1000);
+const tmp = mat4(), tmp2 = mat4(), tmp3 = mat4();
+
+function render(ts) {
+  requestAnimationFrame(render);
+  if(!started) return;
+  t = (ts - startTime) / 1000;
+  const dur = 10; // 10 second take
+
+  // Camera path: forward + sideways sweep with roll
+  const fwd = t * 14;         // forward
+  const side = Math.sin(t * 0.4) * 18;  // lateral sweep
+  const camY = 4 + Math.sin(t * 0.25) * 2;
+  const yaw = Math.sin(t * 0.3) * 0.15;
+  const pitch = -0.08;
+
+  // View matrix (camera transform inverted)
+  const camT = translation(tmp, -side, -camY, -fwd + 80);
+  const camRY = rotY(tmp2, -yaw);
+  const camRX = rotX(tmp3, -pitch);
+  const view1 = multiply(mat4(), camRY, camT);
+  const view = multiply(mat4(), camRX, view1);
+
+  gl.clearColor(0,0,0,1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // Grid — near floor
+  const gridModel = translation(mat4(), 0, -2, 0);
+  const gridMVP = multiply(mat4(), proj, multiply(mat4(), view, gridModel));
+  const gridAlpha = Math.min(0.55, 0.55 * Math.min(1, t/1.5));
+  drawMesh(grid, gridMVP, gridAlpha);
+
+  // Pyramid — large, close-ish, RIGHT side
+  const pyModel = translation(mat4(), 25, -2, 40 - fwd*0.1);
+  const pyScale = mat4(); identity(pyScale); pyScale[0]=2; pyScale[5]=2; pyScale[10]=2;
+  const pyMV = multiply(mat4(), view, multiply(mat4(), pyModel, pyScale));
+  const pyMVP = multiply(mat4(), proj, pyMV);
+  drawMesh(pyramid, pyMVP, 1.0);
+
+  // Cube cluster — mid distance, LEFT
+  const cubeModel = translation(mat4(), -40, -2, 120);
+  const cubeMVP = multiply(mat4(), proj, multiply(mat4(), view, cubeModel));
+  drawMesh(cubes, cubeMVP, 0.95);
+
+  // Spiral rings — very far, centered-high, tiny in frame
+  const spiralModel = translation(mat4(), 10, 12, 380);
+  const spiralScale = mat4(); identity(spiralScale); spiralScale[0]=3; spiralScale[5]=3; spiralScale[10]=3;
+  const spiralMV = multiply(mat4(), view, multiply(mat4(), spiralModel, spiralScale));
+  const spiralMVP = multiply(mat4(), proj, spiralMV);
+  drawMesh(spirals, spiralMVP, 0.75);
+
+  // Fade in/out
+  if(t > dur - 1.5) {
+    const fade = (dur - t) / 1.5;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0,0,0,1-fade);
+  }
+}
+
+let startTime = 0;
+btn.addEventListener('click', () => {
+  startAudio();
+  started = true;
+  startTime = performance.now();
+  btn.style.display = 'none';
+});
+
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<style>
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #050505; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; touch-action: none; font-family: sans-serif; }
+  #housing { width: 100%; max-width: 500px; height: 100%; max-height: 800px; display: flex; flex-direction: column; position: relative; background: #111; border: 4px solid #222; border-radius: 12px; box-shadow: inset 0 0 40px #000; overflow: hidden; }
+  #screen-container { flex: 1; position: relative; background: #000; margin: 10px; border-radius: 8px; border: 8px solid #0a0a0a; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.8); }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; filter: contrast(1.2) brightness(0.9); }
+  .scanline { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 2px, 3px 100%; pointer-events: none; z-index: 2; mix-blend-mode: overlay; }
+  #controls { height: 180px; background: #151515; border-top: 4px solid #0a0a0a; display: flex; align-items: center; justify-content: center; position: relative; }
+  #dial-container { width: 120px; height: 120px; background: #0a0a0a; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.05); cursor: grab; }
+  #dial-container:active { cursor: grabbing; }
+  #dial { width: 100px; height: 100px; background: conic-gradient(from 180deg at 50% 50%, #2a2a2a 0deg, #111 90deg, #2a2a2a 180deg, #111 270deg, #2a2a2a 360deg); border-radius: 50%; position: relative; box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 2px 5px rgba(0,0,0,0.5); transform: rotate(0deg); border: 1px solid #333; }
+  #dial-grip { position: absolute; width: 8px; height: 30px; background: #050505; top: 5px; left: calc(50% - 4px); border-radius: 4px; box-shadow: inset 0 1px 2px rgba(255,255,255,0.1); }
+  #dial-grip-2 { position: absolute; width: 8px; height: 30px; background: #050505; bottom: 5px; left: calc(50% - 4px); border-radius: 4px; box-shadow: inset 0 1px 2px rgba(255,255,255,0.1); }
+  #speaker { position: absolute; left: 20px; width: 60px; height: 100px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .hole { width: 8px; height: 8px; background: #050505; border-radius: 50%; box-shadow: inset 1px 1px 3px #000; margin: auto; }
+  
+  #power-btn { position: absolute; right: 30px; width: 40px; height: 40px; background: #333; border-radius: 50%; border: 3px solid #111; cursor: pointer; box-shadow: 0 4px 5px rgba(0,0,0,0.5), inset 0 2px 3px rgba(255,255,255,0.2); transition: all 0.1s; }
+  #power-btn.on { background: #555; box-shadow: 0 1px 2px rgba(0,0,0,0.5), inset 0 2px 5px rgba(0,0,0,0.8); transform: translateY(2px); }
+  .led { position: absolute; right: 45px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: #300; box-shadow: inset 0 1px 2px #000; }
+  .led.on { background: #f00; box-shadow: 0 0 10px #f00, inset 0 1px 2px #fff; }
+</style>
+</head>
+<body>
+
+<div id="housing">
+  <div id="screen-container">
+    <canvas id="c"></canvas>
+    <div class="scanline"></div>
+  </div>
+  <div id="controls">
+    <div id="speaker" aria-hidden="true"></div>
+    <div id="dial-container">
+      <div id="dial"><div id="dial-grip"></div><div id="dial-grip-2"></div></div>
+    </div>
+    <div class="led" id="power-led"></div>
+    <div id="power-btn"></div>
+  </div>
+</div>
+
+<script>
+// "Please Stand By"
+const C = document.getElementById('c');
+const ctx = C.getContext('2d');
+let w = 320, h = 240;
+C.width = w; C.height = h;
+let on = false;
+let audioCtx = null;
+let staticNode, filterNode, gainNode, oscNode;
+let dialAngle = 0; // 0 to 360
+let tuneFreq = 0; // 0 to 1000
+
+// Generate speaker holes
+const speaker = document.getElementById('speaker');
+for(let i=0; i<32; i++) {
+  let d = document.createElement('div');
+  d.className = 'hole';
+  speaker.appendChild(d);
+}
+
+// Audio setup
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  // Static buffer
+  const bufferSize = audioCtx.sampleRate * 2;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  
+  staticNode = audioCtx.createBufferSource();
+  staticNode.buffer = buffer;
+  staticNode.loop = true;
+  
+  filterNode = audioCtx.createBiquadFilter();
+  filterNode.type = 'bandpass';
+  filterNode.frequency.value = 1000;
+  filterNode.Q.value = 1;
+  
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = 0;
+  
+  oscNode = audioCtx.createOscillator();
+  oscNode.type = 'sine';
+  oscNode.frequency.value = 440;
+  
+  const oscGain = audioCtx.createGain();
+  oscGain.gain.value = 0;
+  
+  staticNode.connect(filterNode);
+  filterNode.connect(gainNode);
+  
+  oscNode.connect(oscGain);
+  oscGain.connect(gainNode);
+  
+  gainNode.connect(audioCtx.destination);
+  
+  staticNode.start();
+  oscNode.start();
+  
+  window.oscGain = oscGain;
+}
+
+// Input handling
+const dial = document.getElementById('dial');
+let isDragging = false;
+let lastAngle = 0;
+let drift = 0;
+
+function getAngle(x, y) {
+  const rect = dial.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  return Math.atan2(y - cy, x - cx) * 180 / Math.PI;
+}
+
+function startDrag(e) {
+  if (!on) return;
+  isDragging = true;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  lastAngle = getAngle(clientX, clientY);
+}
+
+function doDrag(e) {
+  if (!isDragging || !on) return;
+  e.preventDefault();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const angle = getAngle(clientX, clientY);
+  let delta = angle - lastAngle;
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+  
+  dialAngle += delta;
+  if (dialAngle < 0) dialAngle += 360;
+  if (dialAngle >= 360) dialAngle -= 360;
+  
+  dial.style.transform = `rotate(${dialAngle}deg)`;
+  lastAngle = angle;
+  tuneFreq = (dialAngle / 360) * 1000;
+}
+
+function stopDrag() {
+  isDragging = false;
+}
+
+const dialContainer = document.getElementById('dial-container');
+dialContainer.addEventListener('mousedown', startDrag);
+window.addEventListener('mousemove', doDrag);
+window.addEventListener('mouseup', stopDrag);
+dialContainer.addEventListener('touchstart', startDrag, {passive: false});
+window.addEventListener('touchmove', doDrag, {passive: false});
+window.addEventListener('touchend', stopDrag);
+
+// Power button
+const pBtn = document.getElementById('power-btn');
+const pLed = document.getElementById('power-led');
+pBtn.addEventListener('click', () => {
+  on = !on;
+  if (on) {
+    pBtn.classList.add('on');
+    pLed.classList.add('on');
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+  } else {
+    pBtn.classList.remove('on');
+    pLed.classList.remove('on');
+    if (gainNode) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+  }
+});
+
+// Stations
+const stations = [
+  { freq: 150, width: 3, type: 'geometry' },
+  { freq: 380, width: 2, type: 'eye' },
+  { freq: 620, width: 4, type: 'city' },
+  { freq: 890, width: 1, type: 'egg' } // narrow easter egg
+];
+
+let frame = 0;
+
+function drawNoise(opacity) {
+  const imgData = ctx.createImageData(w, h);
+  const data = imgData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const v = Math.random() * 255;
+    data[i] = v;
+    data[i+1] = v;
+    data[i+2] = v;
+    data[i+3] = opacity * 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function drawCity() {
+  ctx.fillStyle = '#112';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#000';
+  for(let i=0; i<10; i++) {
+    const x = (i * 40 + frame) % 400 - 40;
+    const height = 50 + Math.sin(i * 99) * 100;
+    ctx.fillRect(x, h - height, 35, height);
+    if(Math.random() > 0.9) {
+      ctx.fillStyle = '#ffaa00';
+      ctx.fillRect(x + 10, h - height + 10, 5, 5);
+      ctx.fillStyle = '#000';
+    }
+  }
+}
+
+function drawGeometry() {
+  ctx.fillStyle = '#200';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#f00';
+  ctx.lineWidth = 2;
+  ctx.save();
+  ctx.translate(w/2, h/2);
+  ctx.rotate(frame * 0.05);
+  for(let i=0; i<5; i++) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 20 + i*20 + Math.sin(frame*0.1)*10, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawEye() {
+  ctx.fillStyle = '#020';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.ellipse(w/2, h/2, 80, 40 + Math.sin(frame*0.05)*10, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(w/2, h/2, 20, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function drawEgg() {
+  // Easter egg: strange monolith
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(w/2 - 20, h/2 - 60, 40, 120);
+  ctx.fillStyle = '#f00';
+  if(frame % 30 < 15) ctx.fillRect(w/2 - 5, h/2 - 40, 10, 10);
+}
+
+function render() {
+  requestAnimationFrame(render);
+  frame++;
+  
+  if (!on) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  
+  // Drift
+  if (!isDragging) {
+    drift += (Math.random() - 0.5) * 0.1;
+    drift *= 0.95; // damp
+    tuneFreq += drift;
+    if(tuneFreq < 0) tuneFreq += 1000;
+    if(tuneFreq > 1000) tuneFreq -= 1000;
+    dialAngle = (tuneFreq / 1000) * 360;
+    dial.style.transform = `rotate(${dialAngle}deg)`;
+  }
+  
+  let currentStation = null;
+  let signalStrength = 0;
+  
+  for(const s of stations) {
+    let dist = Math.abs(tuneFreq - s.freq);
+    if (dist > 500) dist = 1000 - dist;
+    if (dist < s.width * 10) {
+      currentStation = s;
+      signalStrength = 1 - (dist / (s.width * 10));
+      break;
+    }
+  }
+  
+  if (currentStation && signalStrength > 0.1) {
+    // Draw fragment
+    if (currentStation.type === 'city') drawCity();
+    else if (currentStation.type === 'geometry') drawGeometry();
+    else if (currentStation.type === 'eye') drawEye();
+    else if (currentStation.type === 'egg') drawEgg();
+    
+    // Overlay noise based on signal strength
+    drawNoise(1 - signalStrength);
+    
+    // Audio
+    if (audioCtx) {
+      filterNode.frequency.value = 200 + signalStrength * 3000;
+      window.oscGain.gain.value = signalStrength * 0.2;
+      oscNode.frequency.value = currentStation.freq + (Math.random()*10);
+    }
+  } else {
+    drawNoise(1);
+    if (audioCtx) {
+      filterNode.frequency.value = 1000 + Math.sin(frame*0.05)*500;
+      window.oscGain.gain.value = 0;
+    }
+  }
+  
+  // V-sync roll glitch
+  if (Math.random() > 0.98) {
+    const roll = Math.floor(Math.random() * h);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    ctx.putImageData(imgData, 0, roll);
+    ctx.putImageData(imgData, 0, roll - h);
+  }
+}
+
+render();
+</script>
+</body>
+</html>

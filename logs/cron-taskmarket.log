@@ -1,0 +1,167 @@
+/bin/sh: 1: node: not found
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+Saved 16 eligible Taskmarket bounties
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///home/kimrop/Desktop/agent/tools/fetch-taskmarket-tasks.mjs:9:18 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.taskmarket.dev:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0

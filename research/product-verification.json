@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-07-30T13:10:46.110Z",
+  "products": [
+    {
+      "name": "Zero-Capital Income Ops Kit",
+      "status": "verified",
+      "directory": "products/zero-capital-income-ops-kit",
+      "archive": "products/zero-capital-income-ops-kit.zip",
+      "required_files": 8
+    }
+  ]
+}

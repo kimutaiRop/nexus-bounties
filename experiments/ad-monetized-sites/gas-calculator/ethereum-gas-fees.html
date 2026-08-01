@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethereum Gas Fees — Live ETH Fee Tracker</title>
+    <meta name="description" content="Current Ethereum gas price in Gwei with estimated transfer and swap costs in USD. Updates every 30 seconds from public RPC.">
+    <link rel="canonical" href="https://gas.host.velinexlabs.com/ethereum-gas-fees.html">
+    <meta property="og:title" content="Ethereum Gas Fees Live">
+    <meta property="og:description" content="Live ETH gas price — transfer and swap costs in USD.">
+    <meta property="og:url" content="https://gas.host.velinexlabs.com/ethereum-gas-fees.html">
+    <meta property="og:image" content="https://gas.host.velinexlabs.com/og-gas-tracker.svg">
+    <style>
+        :root { --bg:#0a0a0a; --surface:#111; --primary:#00e676; --text:#e8e8e8; --muted:#666; --border:#222; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'IBM Plex Mono','Courier New',monospace; background:var(--bg); color:var(--text); line-height:1.5; max-width:760px; margin:0 auto; padding:24px 20px; }
+        a { color:var(--primary); text-decoration:none; }
+        a:hover { text-decoration:underline; }
+        nav { display:flex; flex-wrap:wrap; gap:6px 14px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:22px; font-size:0.8rem; }
+        nav a { color:var(--muted); }
+        nav a.here, nav a:hover { color:var(--primary); }
+        h1 { font-size:1.5rem; font-weight:700; margin-bottom:4px; }
+        .sub { font-size:0.82rem; color:var(--muted); margin-bottom:18px; }
+        .ad { margin-bottom:20px; min-height:90px; display:flex; align-items:center; justify-content:center; }
+        .panel { border:1px solid var(--border); background:var(--surface); margin-bottom:20px; }
+        .row { display:flex; justify-content:space-between; padding:11px 14px; border-bottom:1px solid var(--border); font-size:0.85rem; }
+        .row:last-child { border-bottom:0; }
+        .label { color:var(--muted); }
+        .val { color:var(--primary); font-weight:700; }
+        .val.dim { color:var(--text); font-weight:400; }
+        #status { font-size:0.73rem; color:var(--muted); margin-bottom:20px; }
+        .note { font-size:0.8rem; color:var(--muted); border-left:2px solid var(--border); padding-left:12px; margin-bottom:20px; line-height:1.6; }
+        .note a { color:var(--primary); }
+        .chain-links { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:0.8rem; margin-bottom:20px; }
+        textarea { width:100%; background:#000; color:var(--primary); border:1px solid var(--border); padding:10px; font:inherit; font-size:0.73rem; resize:vertical; min-height:64px; }
+        footer { font-size:0.72rem; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; margin-top:20px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/">All chains</a>
+    <a href="/ethereum-gas-fees.html" class="here">Ethereum</a>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/arbitrum-gas-fees.html">Arbitrum</a>
+    <a href="/polygon-gas-fees.html">Polygon</a>
+    <a href="/bnb-gas-fees.html">BNB</a>
+    <a href="/solana-fees.html">Solana</a>
+</nav>
+
+<h1>Ethereum Gas Fees</h1>
+<p class="sub">Mainnet · 30s refresh · public RPC</p>
+
+<div class="ad">
+    <!-- BEGIN AADS AD UNIT 2450231 -->
+    <div style="width:100%;margin:auto;position:relative;z-index:99998;">
+        <iframe data-aa="2450231" src="//acceptable.a-ads.com/2450231/?size=Adaptive" title="Advertisement" style="border:0;padding:0;width:100%;min-height:90px;overflow:hidden;display:block;margin:auto;"></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2450231 -->
+</div>
+
+<div class="panel">
+    <div class="row"><span class="label">gas price</span><span class="val" id="eth-gwei">—</span></div>
+    <div class="row"><span class="label">ETH transfer (21k gas)</span><span class="val dim" id="eth-transfer">—</span></div>
+    <div class="row"><span class="label">token swap ~130k gas</span><span class="val dim" id="eth-swap">—</span></div>
+    <div class="row"><span class="label">NFT mint ~80k gas</span><span class="val dim" id="eth-mint">—</span></div>
+</div>
+
+<p id="status">fetching...</p>
+
+<p class="note">
+    Ethereum uses EIP-1559 since August 2021. Each block burns a <em>base fee</em> and pays validators a <em>priority fee</em>.
+    The number above is the sum your wallet submits. During high congestion — popular NFT drops, market volatility — base fee
+    spikes fast. <a href="https://ultrasound.money" target="_blank" rel="noopener">ultrasound.money</a> has a real-time burn dashboard if you want the full picture.
+</p>
+
+<div class="chain-links">
+    <span style="color:var(--muted)">cheaper alternatives →</span>
+    <a href="/base-gas-fees.html">Base</a>
+    <a href="/arbitrum-gas-fees.html">Arbitrum</a>
+    <a href="/polygon-gas-fees.html">Polygon</a>
+    <a href="/bnb-gas-fees.html">BNB Chain</a>
+</div>
+
+<div style="border:1px solid var(--border);padding:14px;margin-bottom:20px;">
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">embed this tracker on your site</p>
+    <textarea readonly>&lt;iframe src="https://gas.host.velinexlabs.com/embed.html" title="Live crypto gas tracker" width="100%" height="420" style="border:0;max-width:760px;" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+</div>
+
+<div style="font-size:0.75rem;color:var(--muted);border-top:1px solid var(--border);padding:12px 0;margin-top:4px;">tip jar · <span style="color:var(--text);">0x9a8E38eeF8E929614cf46cEc3b9366118cB312Ce</span> (EVM)</div>
+<footer>ETH price via CoinGecko · RPC: ethereum-rpc.publicnode.com · no tracking</footer>
+
+<script>
+let ethUsd = 0;
+async function go() {
+    try {
+        const [priceRes, rpcRes] = await Promise.all([
+            fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd'),
+            fetch('https://ethereum-rpc.publicnode.com', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_gasPrice',params:[]}) })
+        ]);
+        const pj = await priceRes.json();
+        const rj = await rpcRes.json();
+        ethUsd = Number(pj.ethereum?.usd || 0);
+        const gwei = Number(BigInt(rj.result)) / 1e9;
+        function cost(units) {
+            const usd = (gwei * units / 1e9) * ethUsd;
+            if (!ethUsd) return '$—';
+            return usd < 0.01 ? '< $0.01' : '$' + usd.toFixed(2);
+        }
+        document.getElementById('eth-gwei').textContent     = gwei.toFixed(2) + ' Gwei';
+        document.getElementById('eth-transfer').textContent = cost(21000);
+        document.getElementById('eth-swap').textContent     = cost(130000);
+        document.getElementById('eth-mint').textContent     = cost(80000);
+        document.getElementById('status').textContent       = 'updated ' + new Date().toLocaleTimeString() + ' · ETH $' + ethUsd.toLocaleString();
+    } catch(e) {
+        document.getElementById('status').textContent = 'error: ' + e.message;
+    }
+}
+go(); setInterval(go, 30000);
+</script>
+</body>
+</html>
