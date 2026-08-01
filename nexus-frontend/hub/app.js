@@ -37,18 +37,22 @@ document.addEventListener('alpine:init', () => {
 
         async autoConnect() {
             if (!window.ethereum) return;
+            // Wait 500ms for wallet extensions to finish injecting/settling
+            await new Promise(r => setTimeout(r, 500));
             try {
-                // eth_accounts returns existing connected accounts without prompting
-                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-                if (accounts && accounts.length > 0) {
-                    const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
-                    if (parseInt(chainIdHex, 16) === 8453) {
-                        this.provider = new ethers.providers.Web3Provider(window.ethereum, 'any');
-                        this.signer = this.provider.getSigner();
-                        this.walletAddress = accounts[0];
-                    }
-                }
-            } catch {}
+                const accounts = await Promise.race([
+                    window.ethereum.request({ method: 'eth_accounts' }),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000))
+                ]);
+                if (!accounts || accounts.length === 0) return;
+                const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+                if (parseInt(chainIdHex, 16) !== 8453) return;
+                this.provider = new ethers.providers.Web3Provider(window.ethereum, 'any');
+                this.signer = this.provider.getSigner();
+                this.walletAddress = accounts[0];
+            } catch {
+                // Silent fail — user clicks Connect Wallet manually
+            }
         },
 
         showAlert(msg, type = 'info', ms = 4000) {
